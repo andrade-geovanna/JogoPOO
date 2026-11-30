@@ -1,0 +1,291 @@
+{
+  "cenario": {
+    "imagem": "assets/cenario1.png",
+    "largura": 800,
+    "altura": 600
+  },
+
+  "personagem": {
+    "xInicial": 400,
+    "yInicial": 10,
+    "largura": 180,
+    "altura": 180,
+    "gravidade": 0.8,
+    "velocidadeCenario": 5
+},
+
+  "chao": {
+  "imagem": "assets/chao.png"
+},
+
+  "plataformas": [
+  {
+   "x": 0,
+   "y": 500, 
+   "largura": 800,
+   "altura": 100,
+   "n": 1
+  },
+  {
+    "x": 800, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 1600, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 2400,
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 3200, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 4000, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 4800,
+    "y": 500,
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 5600, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 6400, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 7200, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 8000, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 8800, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 9600,
+    "y": 500,
+    "largura": 800,
+    "altura": 100,
+    "n": 1
+  }
+],
+
+  "itens": [
+    {
+      "tipo": "akuma",
+      "x": 845,
+      "y": 350,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 100,
+      "y": 460,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 150,
+      "y": 460,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 200,
+      "y": 460,
+      "largura": 50,
+      "altura": 50
+    }
+  ],
+
+  "monstros": [],
+
+  "obstaculos": [
+    {
+      "tipo": "lixeira",
+      "imagem": "assets/lixeira.png",
+      "x": 700,
+      "y": 370,
+      "largura": 150,
+      "altura": 150
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 1000,
+      "y": 370,
+      "largura": 200,
+      "altura": 200
+    },
+    {
+      "tipo": "cavalete",
+      "imagem": "assets/cavalete.png",
+      "x": 1600,
+      "y": 370,
+      "largura": 200,
+      "altura": 200
+    },
+    {
+      "tipo": "senhor pombo",
+      "imagem": "assets/senhor pombo.png",
+      "x": 2200,
+      "y": 270,
+      "largura": 400,
+      "altura": 300
+    },
+    {
+      "tipo": "lixeira",
+      "imagem": "assets/lixeira.png",
+      "x": 2600,
+      "y": 370,
+      "largura": 150,
+      "altura": 150
+    },
+    {
+      "tipo": "barreira de obra",
+      "imagem": "assets/barreira de obra.png",
+      "x": 3200,
+      "y": 370,
+      "largura": 300,
+      "altura": 200
+    },
+    {
+      "tipo": "barreira de obra",
+      "imagem": "assets/barreira de obra.png",
+      "x": 3600,
+      "y": 370,
+      "largura": 300,
+      "altura": 200
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4200,
+      "y": 350,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4330,
+      "y": 350,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4460,
+      "y": 350,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4590,
+      "y": 350,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4260,
+      "y": 260,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4390,
+      "y": 260,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4520,
+      "y": 260,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4330,
+      "y": 170,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4450,
+      "y": 170,
+      "largura": 250,
+      "altura": 250
+    },
+    {
+      "tipo": "vendedor",
+      "imagem": "assets/vendedor.png",
+      "x": 5700,
+      "y": 270,
+      "largura": 400,
+      "altura": 300
+    }
+  ],
+
+  "interface": {
+    "pontuacao": true,
+    "gameOver": true
+  }
+}

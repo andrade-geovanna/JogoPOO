@@ -1,0 +1,113 @@
+{
+  "cenario": {
+    "imagem": "assets/cenario3.png",
+    "largura": 800,
+    "altura": 600
+  },
+
+  "personagem": {
+    "xInicial": 100,
+    "yInicial": 300,
+    "largura": 180,
+    "altura": 180,
+    "gravidade": 0.8,
+    "velocidadeCenario": 5
+  },
+
+  "chao": {
+  "imagem": "assets/plataforma-meteoro-recortada.png"
+},
+
+  "plataformas": [
+    {
+      "x": 20,
+      "y": 400,
+      "largura": 400,
+      "altura": 160
+    },
+    {
+      "x": 300,
+      "y": 350,
+      "largura": 450,
+      "altura": 160
+    },
+    {
+      "x": 700,
+      "y": 300,
+      "largura": 300,
+      "altura": 160
+    },
+    {
+      "x": 900,
+      "y": 230,
+      "largura": 300,
+      "altura": 160
+    },
+    {
+      "x": 1150,
+      "y": 380,
+      "largura": 400,
+      "altura": 160
+    },
+    {
+      "x": 1400,
+      "y": 470,
+      "largura": 400,
+      "altura": 160
+    },
+    {
+      "x": 1580,
+      "y": 350,
+      "largura": 350,
+      "altura": 160
+    },
+    {
+      "x": 1790,
+      "y": 270,
+      "largura": 400,
+      "altura": 160
+    },
+    {
+      "x": 2080,
+      "y": 220,
+      "largura": 220,
+      "altura": 160
+    },
+    {
+      "x": 2300,
+      "y": 400,
+      "largura": 400,
+      "altura": 160
+    },
+    {
+  "x": 2600,
+  "y": 350,
+  "largura": 350,
+  "altura": 160
+},
+{
+  "x": 2900,
+  "y": 300,
+  "largura": 350,
+  "altura": 160
+},
+{
+  "x": 3250,
+  "y": 367,
+  "largura": 350,
+  "altura": 160
+},
+{
+  "x": 3500,
+  "y": 280,
+  "largura": 350,
+  "altura": 160
+},
+{
+  "x": 3670,
+  "y": 340,
+  "largura": 400,
+  "altura": 160
+}
+  ]
+}

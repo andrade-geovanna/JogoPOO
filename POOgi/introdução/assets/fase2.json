@@ -1,0 +1,239 @@
+{
+  "cenario": {
+    "imagem": "assets/cenario2.png",
+    "largura": 800,
+    "altura": 600
+  },
+
+  "personagem": {
+    "xInicial": 400,
+    "yInicial": 10,
+    "largura": 180,
+    "altura": 180,
+    "gravidade": 0.8,
+    "velocidadeCenario": 5
+},
+
+"teto": {
+  "imagem": "assets/teto.png"
+},
+
+  "plataformas": [
+  {
+   "x": 0,
+   "y": 500, 
+   "largura": 800,
+   "altura": 100,
+   "n": 1
+  },
+  {
+    "x": 800, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 1600, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 2400,
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 3200, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 4000, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 4800,
+    "y": 500,
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 5600, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 6400, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 7200, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 8000, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 8800, 
+    "y": 500, 
+    "largura": 800, 
+    "altura": 100,
+    "n": 1
+  },
+  {
+    "x": 9600,
+    "y": 500,
+    "largura": 800,
+    "altura": 100,
+    "n": 1
+  }
+],
+
+  "itens": [
+    {
+      "tipo": "akuma",
+      "x": 870,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 1200,
+      "y": 100,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 1400,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 1800,
+      "y": 200,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 2300,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 2600,
+      "y": 350,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 2950,
+      "y": 300,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 3250,
+      "y": 350,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 4000,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 4500,
+      "y": 300,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 4900,
+      "y": 310,
+      "largura": 50,
+      "altura": 50
+    }
+  ],
+
+  "monstros": [],
+
+  "obstaculos":[
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 500,
+    "y": 320,
+    "largura": 300,
+    "altura": 210
+    },
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 1800,
+    "y": 320,
+    "largura": 300,
+    "altura": 210
+    },
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 2600,
+    "y": 320,
+    "largura": 300,
+    "altura": 210
+    },
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 3300,
+    "y": 320,
+    "largura": 300,
+    "altura": 210
+    },
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 3900,
+    "y": 320,
+    "largura": 300,
+    "altura": 210
+    }
+  ]
+}
