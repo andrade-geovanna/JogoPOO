@@ -11,7 +11,7 @@
     "largura": 180,
     "altura": 180,
     "gravidade": 0.8,
-    "velocidadeCenario": 10
+    "velocidadeCenario": 15
 },
 
   "chao": {
