@@ -6,12 +6,16 @@
   },
 
   "personagem": {
-    "xInicial": 400,
+    "xInicial": 50,
     "yInicial": 10,
     "largura": 180,
     "altura": 180,
     "gravidade": 0.8,
+<<<<<<< HEAD
     "velocidadeCenario": 10
+=======
+    "velocidadeCenario": 20
+>>>>>>> a940514b159f06b5d6573af1a6ad961345bc5394
 },
 
   "chao": {
@@ -129,18 +133,33 @@
     },
     {
       "tipo": "akuma",
-      "x": 150,
+      "x": 300,
       "y": 460,
       "largura": 50,
       "altura": 50
     },
     {
       "tipo": "akuma",
-      "x": 200,
+      "x": 600,
       "y": 460,
       "largura": 50,
       "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 900,
+      "y": 400,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 1500,
+      "y": 280,
+      "largura": 50,
+      "altura": 50
     }
+
   ],
 
   "monstros": [],
@@ -150,9 +169,15 @@
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
       "x": 700,
+<<<<<<< HEAD
       "y": 370,
       "largura": 84,
       "altura": 150
+=======
+      "y": 390,
+      "largura": 120,
+      "altura": 120
+>>>>>>> a940514b159f06b5d6573af1a6ad961345bc5394
     },
     {
       "tipo": "caixa",
@@ -161,6 +186,22 @@
       "y": 440,
       "largura": 150,
       "altura": 100
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 1100,
+      "y": 370,
+      "largura": 200,
+      "altura": 200
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 1050,
+      "y": 300,
+      "largura": 200,
+      "altura": 200
     },
     {
       "tipo": "cavalete",
@@ -181,10 +222,17 @@
     {
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
+<<<<<<< HEAD
       "x": 2500,
       "y": 350,
       "largura": 84,
       "altura": 150
+=======
+      "x": 2600,
+      "y": 390,
+      "largura": 120,
+      "altura": 120
+>>>>>>> a940514b159f06b5d6573af1a6ad961345bc5394
     },
     {
       "tipo": "barreira de obra",
@@ -273,6 +321,14 @@
       "y": 260,
       "largura": 150,
       "altura": 100
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4390,
+      "y": 80,
+      "largura": 250,
+      "altura": 250
     },
     {
       "tipo": "vendedor",
