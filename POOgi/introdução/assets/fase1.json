@@ -170,6 +170,22 @@
       "altura": 100
     },
     {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 1130,
+      "y": 440,
+      "largura": 150,
+      "altura": 100
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 1060,
+      "y": 350,
+      "largura": 150,
+      "altura": 100
+    },
+    {
       "tipo": "cavalete",
       "imagem": "assets/cavalete.png",
       "x": 1600,
