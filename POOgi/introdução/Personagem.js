@@ -81,37 +81,41 @@ class Personagem {
     pop();
   }
 
-  checarColisao(outro) {
-    let resultado = 0;
 
-    let colide =
-      this.y + this.altura > outro.y &&
-      this.y < outro.y + outro.altura &&
-      this.x < outro.x + outro.largura &&
-      this.x + this.largura > outro.x;
+  checarColisao(outro, margem = 0) {
+  let resultado = 0;
 
-    if (colide) {
-      let overlapLeft = this.x + this.largura - outro.x;
-      let overlapRight = outro.x + outro.largura - this.x;
-      let overlapTop = this.y + this.altura - outro.y;
-      let overlapBottom = outro.y + outro.altura - this.y;
+  let xColisao = this.x + margem;
+  let larguraColisao = this.largura - margem * 2;
 
-      let minOverlap = Math.min(
-        overlapBottom,
-        overlapLeft,
-        overlapRight,
-        overlapTop
-      );
+  let colide =
+    this.y + this.altura > outro.y &&
+    this.y < outro.y + outro.altura &&
+    xColisao < outro.x + outro.largura &&
+    xColisao + larguraColisao > outro.x;
 
-      if (minOverlap === overlapTop && this.vy > 0) {
-        resultado = 1;
-      } else if (minOverlap === overlapBottom && this.vy < 0) {
-        resultado = 2;
-      } else {
-        resultado = 5;
-      }
+  if (colide) {
+    let overlapLeft = xColisao + larguraColisao - outro.x;
+    let overlapRight = outro.x + outro.largura - xColisao;
+    let overlapTop = this.y + this.altura - outro.y;
+    let overlapBottom = outro.y + outro.altura - this.y;
+
+    let minOverlap = Math.min(
+      overlapBottom,
+      overlapLeft,
+      overlapRight,
+      overlapTop
+    );
+
+    if (minOverlap === overlapTop && this.vy > 0) {
+      resultado = 1;
+    } else if (minOverlap === overlapBottom && this.vy < 0) {
+      resultado = 2;
+    } else {
+      resultado = 5;
     }
-
-    return resultado;
   }
+
+  return resultado;
+}
 }

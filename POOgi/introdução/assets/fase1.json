@@ -6,7 +6,7 @@
   },
 
   "personagem": {
-    "xInicial": 50,
+    "xInicial": 400,
     "yInicial": 10,
     "largura": 180,
     "altura": 180,
@@ -129,33 +129,18 @@
     },
     {
       "tipo": "akuma",
-      "x": 300,
+      "x": 150,
       "y": 460,
       "largura": 50,
       "altura": 50
     },
     {
       "tipo": "akuma",
-      "x": 600,
+      "x": 200,
       "y": 460,
-      "largura": 50,
-      "altura": 50
-    },
-    {
-      "tipo": "akuma",
-      "x": 900,
-      "y": 400,
-      "largura": 50,
-      "altura": 50
-    },
-    {
-      "tipo": "akuma",
-      "x": 1500,
-      "y": 280,
       "largura": 50,
       "altura": 50
     }
-
   ],
 
   "monstros": [],
@@ -165,33 +150,17 @@
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
       "x": 700,
-      "y": 390,
-      "largura": 120,
-      "altura": 120
+      "y": 370,
+      "largura": 84,
+      "altura": 150
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 1000,
-      "y": 370,
-      "largura": 200,
-      "altura": 200
-    },
-    {
-      "tipo": "caixa",
-      "imagem": "assets/caixa.png",
-      "x": 1100,
-      "y": 370,
-      "largura": 200,
-      "altura": 200
-    },
-    {
-      "tipo": "caixa",
-      "imagem": "assets/caixa.png",
-      "x": 1050,
-      "y": 300,
-      "largura": 200,
-      "altura": 200
+      "y": 440,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "cavalete",
@@ -199,119 +168,111 @@
       "x": 1600,
       "y": 370,
       "largura": 200,
-      "altura": 200
+      "altura": 150
     },
     {
       "tipo": "senhor pombo",
       "imagem": "assets/senhor pombo.png",
       "x": 2200,
       "y": 270,
-      "largura": 400,
-      "altura": 300
+      "largura": 350,
+      "altura": 250
     },
     {
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
-      "x": 2600,
-      "y": 390,
-      "largura": 120,
-      "altura": 120
+      "x": 2500,
+      "y": 350,
+      "largura": 84,
+      "altura": 150
     },
     {
       "tipo": "barreira de obra",
       "imagem": "assets/barreira de obra.png",
       "x": 3200,
       "y": 370,
-      "largura": 300,
-      "altura": 200
+      "largura": 200,
+      "altura": 150
     },
     {
       "tipo": "barreira de obra",
       "imagem": "assets/barreira de obra.png",
       "x": 3600,
       "y": 370,
-      "largura": 300,
-      "altura": 200
+      "largura": 200,
+      "altura": 150
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4200,
-      "y": 350,
-      "largura": 250,
-      "altura": 250
+      "y": 440,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4330,
-      "y": 350,
-      "largura": 250,
-      "altura": 250
+      "y": 440,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4460,
-      "y": 350,
-      "largura": 250,
-      "altura": 250
+      "y": 440,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4590,
-      "y": 350,
-      "largura": 250,
-      "altura": 250
+      "y": 440,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4260,
-      "y": 260,
-      "largura": 250,
-      "altura": 250
+      "y": 350,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4390,
-      "y": 260,
-      "largura": 250,
-      "altura": 250
+      "y": 350,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4520,
-      "y": 260,
-      "largura": 250,
-      "altura": 250
+      "y": 350,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4330,
-      "y": 170,
-      "largura": 250,
-      "altura": 250
+      "y": 260,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
       "x": 4450,
-      "y": 170,
-      "largura": 250,
-      "altura": 250
-    },
-    {
-      "tipo": "caixa",
-      "imagem": "assets/caixa.png",
-      "x": 4390,
-      "y": 80,
-      "largura": 250,
-      "altura": 250
+      "y": 260,
+      "largura": 150,
+      "altura": 100
     },
     {
       "tipo": "vendedor",

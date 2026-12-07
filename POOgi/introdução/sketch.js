@@ -1,3 +1,5 @@
+// http://10.12.130.53:5501/plataforma-aula/assets.zip
+
 let fases = {};
 let faseAtual;
 
@@ -17,27 +19,52 @@ let pontos = 0;
 
 let velocidadeCenario = 5;
 
+// Variáveis do portal
+let larguraPortal = 200;
+let alturaPortal = 370;
+
 let xPortal = 9500;
 let yPortal = 250;
 
 let carregandoFase = false;
 
+// Mapeamento dos quadros do portal
+let mapeamento = {
+  portal: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+
+    frameWidth: 384,
+    frameHeight: 512
+  }
+};
+
+
 async function setup() {
   createCanvas(800, 600);
 
-  // guarda os dados das fases
+  // Guarda os dados das fases
   fases = {
     fase1: await loadJSON("assets/fase1.json"),
     fase2: await loadJSON("assets/fase2.json"),
     fase3: await loadJSON("assets/fase3.json")
   };
 
-  // carrega imagens compartilhadas
+  // Carrega imagens compartilhadas
   imgPortal = await loadImage("assets/portal.png");
   imgAkuma = await loadImage("assets/akuma.png");
   imgLadybug = await loadImage("assets/ladyParada.png");
 
-  // cria o personagem (fase 1)
+  // Cria o personagem (fase 1)
   let configPersonagem = fases.fase1.personagem;
 
   personagem = new Personagem(
@@ -48,20 +75,21 @@ async function setup() {
     imgLadybug
   );
 
-  // carrega a primeira fase
+  // Carrega a primeira fase
   await carregarFase(fases.fase1);
 }
 
-// carrega os elementos da fase recebida
+
+// Carrega os elementos da fase recebida
 async function carregarFase(fase) {
   faseAtual = fase;
 
-  // limpa as listas da fase anterior
+  // Limpa as listas da fase anterior
   plataformas = [];
   itens = [];
   obstaculos = [];
 
-  // carrega o cenário
+  // Carrega o cenário
   imgCenario = await loadImage(fase.cenario.imagem);
 
   imgCenario.resize(
@@ -69,14 +97,15 @@ async function carregarFase(fase) {
     fase.cenario.altura
   );
 
-  // carrega a imagem das plataformas
+  // Carrega a imagem das plataformas
   if (fase.chao) {
     imgPlataforma = await loadImage(fase.chao.imagem);
+
   } else if (fase.teto) {
     imgPlataforma = await loadImage(fase.teto.imagem);
   }
 
-  // carrega as plataformas
+  // Carrega as plataformas
   for (let p of fase.plataformas) {
     plataformas.push(
       new Plataforma(
@@ -90,7 +119,18 @@ async function carregarFase(fase) {
     );
   }
 
-  // carrega os itens
+  // Posiciona o portal no final da última plataforma
+  let ultimaPlataforma = plataformas[plataformas.length - 1];
+
+  xPortal = ultimaPlataforma.x +
+            ultimaPlataforma.largura - larguraPortal;
+
+  yPortal = ultimaPlataforma.y - alturaPortal + 40;
+
+  console.log("Portal X:", xPortal);
+  console.log("Portal Y:", yPortal);
+
+  // Carrega os itens a partir do arquivo JSON
   for (let i of fase.itens) {
     itens.push(
       new Item(
@@ -103,21 +143,22 @@ async function carregarFase(fase) {
     );
   }
 
-  // carrega os obstáculos
+  // Carrega os obstáculos
   for (let o of fase.obstaculos) {
     let imagem = await loadImage(o.imagem);
 
-    obstaculos.push({
-      tipo: o.tipo,
-      x: o.x,
-      y: o.y,
-      largura: o.largura,
-      altura: o.altura,
-      imagem: imagem
-    });
+    obstaculos.push(
+      new Obstaculos(
+        o.x,
+        o.y,
+        o.largura,
+        o.altura,
+        imagem
+      )
+    );
   }
 
-  // configura a velocidade e a gravidade da fase
+  // Configura a velocidade e a gravidade da fase
   velocidadeCenario = fase.personagem.velocidadeCenario;
 
   personagem.aplicarGravidade = function() {
@@ -125,6 +166,7 @@ async function carregarFase(fase) {
     this.vy += faseAtual.personagem.gravidade;
   };
 }
+
 
 function draw() {
   if (executando) {
@@ -134,9 +176,30 @@ function draw() {
   }
 }
 
+
+// Desenha o portal animado
 function desenharPortal() {
-  image(imgPortal, xPortal, yPortal, 100, 270);
+  let portal = mapeamento.portal;
+
+  // Escolhe o quadro da animação
+  let indice = Math.floor(frameCount / 8) % portal.frames.length;
+
+  let quadro = portal.frames[indice];
+
+  // Desenha somente o quadro selecionado
+  image(
+    imgPortal,
+    xPortal,
+    yPortal,
+    larguraPortal,
+    alturaPortal,
+    quadro.x,
+    quadro.y,
+    portal.frameWidth,
+    portal.frameHeight
+  );
 }
+
 
 function desenharGameOver() {
   image(imgCenario, 0, 0);
@@ -146,6 +209,7 @@ function desenharGameOver() {
   textAlign(CENTER, CENTER);
   text("Game Over", width / 2, height / 2);
 }
+
 
 function desenharPontuacao() {
   fill("#ffffff83");
@@ -159,12 +223,14 @@ function desenharPontuacao() {
   text("x " + pontos, 95, 80);
 }
 
-// movimenta plataformas e itens
+
+// Movimenta plataformas e itens
 function moverEsquerda(lista) {
   for (let elemento of lista) {
     elemento.x -= velocidadeCenario;
   }
 }
+
 
 function moverDireita(lista) {
   for (let elemento of lista) {
@@ -172,12 +238,14 @@ function moverDireita(lista) {
   }
 }
 
-// movimenta obstáculos
+
+// Movimenta obstáculos
 function moverObstaculosEsquerda() {
   for (let obstaculo of obstaculos) {
     obstaculo.x -= velocidadeCenario;
   }
 }
+
 
 function moverObstaculosDireita() {
   for (let obstaculo of obstaculos) {
@@ -185,7 +253,8 @@ function moverObstaculosDireita() {
   }
 }
 
-// verifica a colisão com o portal
+
+// Verifica a colisão com o portal
 function verificarColisaoPortal() {
   if (carregandoFase) {
     return;
@@ -195,16 +264,19 @@ function verificarColisaoPortal() {
 
   if (faseAtual === fases.fase1) {
     proximaFase = fases.fase2;
+
   } else if (faseAtual === fases.fase2) {
     proximaFase = fases.fase3;
+
   } else {
     return;
   }
 
+  // Verifica se a personagem encostou no portal
   let colidiu =
-    personagem.x < xPortal + 100 &&
+    personagem.x < xPortal + larguraPortal &&
     personagem.x + personagem.largura > xPortal &&
-    personagem.y < yPortal + 270 &&
+    personagem.y < yPortal + alturaPortal &&
     personagem.y + personagem.altura > yPortal;
 
   if (colidiu) {
@@ -213,25 +285,27 @@ function verificarColisaoPortal() {
     carregarFase(proximaFase).then(() => {
       personagem.x = proximaFase.personagem.xInicial;
       personagem.y = proximaFase.personagem.yInicial;
+
       personagem.largura = proximaFase.personagem.largura;
       personagem.altura = proximaFase.personagem.altura;
+
       personagem.vy = 0;
 
-      xPortal = 9500;
       carregandoFase = false;
     });
   }
 }
 
+
 function desenharJogo() {
   background(220);
 
-  // desenha o cenário da fase carregada
+  // Desenha o cenário da fase carregada
   image(imgCenario, 0, 0);
 
   desenharPontuacao();
 
-  // movimentação para a esquerda
+  // Movimentação para a esquerda
   if (keyIsDown(LEFT_ARROW)) {
     personagem.olharParaEsquerda();
     personagem.correr();
@@ -244,7 +318,7 @@ function desenharJogo() {
       xPortal += velocidadeCenario;
     }
 
-  // movimentação para a direita
+  // Movimentação para a direita
   } else if (keyIsDown(RIGHT_ARROW)) {
     personagem.olharParaDireita();
     personagem.correr();
@@ -261,15 +335,15 @@ function desenharJogo() {
     personagem.parar();
   }
 
-  // atualiza a gravidade
+  // Atualiza a gravidade
   personagem.aplicarGravidade();
 
-  // verifica se a personagem caiu
+  // Verifica se a personagem caiu
   if (personagem.y > height) {
     executando = false;
   }
 
-  // verifica colisão com os itens
+  // Verifica colisão com os itens
   for (let i = 0; i < itens.length; i++) {
     if (personagem.checarColisao(itens[i])) {
       itens.splice(i, 1);
@@ -278,47 +352,79 @@ function desenharJogo() {
     }
   }
 
-  // verifica colisão com as plataformas
+  // Verifica colisão com as plataformas
   for (let plataforma of plataformas) {
     let colisao = personagem.checarColisao(plataforma);
 
     if (colisao == 1) {
       personagem.pisarNoChao(plataforma);
+
     } else if (colisao == 2) {
       personagem.baterCabeca(plataforma);
     }
   }
 
-  // desenha as plataformas
+  // Verifica colisão com os obstáculos
+  for (let obstaculo of obstaculos) {
+    let colisao = personagem.checarColisao(obstaculo, 15);
+
+    if (colisao == 1) {
+      // Permite ficar em cima do obstáculo
+      personagem.pisarNoChao(obstaculo);
+
+    } else if (colisao == 2) {
+      // Impede atravessar por baixo
+      personagem.baterCabeca(obstaculo);
+
+    } else if (colisao == 5) {
+
+      // Se bateu pela lateral, desfaz o movimento do cenário
+      if (keyIsDown(RIGHT_ARROW)) {
+        moverDireita(plataformas);
+        moverDireita(itens);
+        moverObstaculosDireita();
+
+        if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
+          xPortal += velocidadeCenario;
+        }
+
+      } else if (keyIsDown(LEFT_ARROW)) {
+        moverEsquerda(plataformas);
+        moverEsquerda(itens);
+        moverObstaculosEsquerda();
+
+        if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
+          xPortal -= velocidadeCenario;
+        }
+      }
+    }
+  }
+
+  // Desenha as plataformas
   for (let plataforma of plataformas) {
     plataforma.desenhar();
   }
 
-  // desenha os itens
+  // Desenha os itens
   for (let item of itens) {
     item.desenhar();
   }
 
-  // desenha os obstáculos
+  // Desenha os obstáculos
   for (let obstaculo of obstaculos) {
-    image(
-      obstaculo.imagem,
-      obstaculo.x,
-      obstaculo.y,
-      obstaculo.largura,
-      obstaculo.altura
-    );
+    obstaculo.desenhar();
   }
 
-  // desenha e verifica o portal somente na fase 1
+  // Desenha e verifica o portal nas fases 1 e 2
   if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
     desenharPortal();
     verificarColisaoPortal();
   }
 
-  // desenha a personagem
+  // Desenha a personagem
   personagem.desenhar();
 }
+
 
 function keyPressed() {
   if (keyCode == 38) {
