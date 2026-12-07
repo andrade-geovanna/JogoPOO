@@ -79,7 +79,6 @@ async function setup() {
   await carregarFase(fases.fase1);
 }
 
-
 // Carrega os elementos da fase recebida
 async function carregarFase(fase) {
   faseAtual = fase;

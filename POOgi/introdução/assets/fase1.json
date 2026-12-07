@@ -6,7 +6,7 @@
   },
 
   "personagem": {
-    "xInicial": 400,
+    "xInicial": 50,
     "yInicial": 10,
     "largura": 180,
     "altura": 180,
@@ -122,22 +122,29 @@
     },
     {
       "tipo": "akuma",
-      "x": 100,
+      "x": 350,
+      "y": 200,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 600,
       "y": 460,
       "largura": 50,
       "altura": 50
     },
     {
       "tipo": "akuma",
-      "x": 150,
-      "y": 460,
+      "x": 900,
+      "y": 400,
       "largura": 50,
       "altura": 50
     },
     {
       "tipo": "akuma",
-      "x": 200,
-      "y": 460,
+      "x": 1500,
+      "y": 280,
       "largura": 50,
       "altura": 50
     }
@@ -150,9 +157,9 @@
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
       "x": 700,
-      "y": 370,
-      "largura": 84,
-      "altura": 150
+      "y": 390,
+      "largura": 70,
+      "altura": 120
     },
     {
       "tipo": "caixa",
@@ -181,10 +188,10 @@
     {
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
-      "x": 2500,
-      "y": 350,
-      "largura": 84,
-      "altura": 150
+      "x": 2600,
+      "y": 390,
+      "largura": 70,
+      "altura": 120
     },
     {
       "tipo": "barreira de obra",

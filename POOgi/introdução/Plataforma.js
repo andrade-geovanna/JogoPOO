@@ -2,7 +2,7 @@ class Plataforma {
   constructor(x, y, largura, altura, n, img) {
     this.x = x;
     this.y = y;
-    this.largura = largura * n;
+    this.largura = largura;
     this.larguraImg = largura;
     this.altura = altura;
     this.n = n;
@@ -28,8 +28,9 @@ class Plataforma {
   desenhar() {
     fill(this.cor);
 
-    for (let i = 0; i < this.n; i++) {
-      image(this.img, this.x + i * this.larguraImg, this.y);
-    }
+    // for (let i = 0; i < this.n; i++) {
+    //   image(this.img, this.x + i * this.larguraImg, this.y);
+    // }
+    image(this.img, this.x, this.y, this.largura, this.altura);
   }
 }

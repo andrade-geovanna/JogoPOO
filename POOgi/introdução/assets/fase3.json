@@ -23,7 +23,7 @@
       "x": 20,
       "y": 400,
       "largura": 400,
-      "altura": 160
+      "altura": 100
     },
     {
       "x": 300,
@@ -109,5 +109,7 @@
   "largura": 400,
   "altura": 160
 }
-  ]
+  ],
+  "itens": [],
+  "obstaculos": []
 }
