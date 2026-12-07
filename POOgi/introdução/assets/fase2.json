@@ -11,7 +11,7 @@
     "largura": 180,
     "altura": 180,
     "gravidade": 0.8,
-    "velocidadeCenario": 5
+    "velocidadeCenario": 15
 },
 
 "teto": {
@@ -189,6 +189,20 @@
       "y": 310,
       "largura": 50,
       "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 5200,
+      "y": 330,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 5500,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
     }
   ],
 
@@ -199,41 +213,73 @@
     "tipo": "chamine",
     "imagem": "assets/chamine.png",
     "x": 500,
-    "y": 320,
-    "largura": 300,
-    "altura": 210
+    "y": 380,
+    "largura": 140,
+    "altura": 170
     },
     {
     "tipo": "chamine",
     "imagem": "assets/chamine.png",
     "x": 1800,
-    "y": 320,
-    "largura": 300,
-    "altura": 210
+    "y": 380,
+    "largura": 140,
+    "altura": 170
     },
     {
     "tipo": "chamine",
     "imagem": "assets/chamine.png",
     "x": 2600,
-    "y": 320,
-    "largura": 300,
-    "altura": 210
+    "y": 380,
+    "largura": 140,
+    "altura": 170
     },
     {
     "tipo": "chamine",
     "imagem": "assets/chamine.png",
-    "x": 3300,
-    "y": 320,
-    "largura": 300,
-    "altura": 210
+    "x": 3600,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
     },
     {
     "tipo": "chamine",
     "imagem": "assets/chamine.png",
-    "x": 3900,
-    "y": 320,
-    "largura": 300,
-    "altura": 210
+    "x": 4500,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
+    },
+    {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 5200,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
+    },
+     {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 5900,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
+    },
+     {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 6600,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
+    },
+     {
+    "tipo": "chamine",
+    "imagem": "assets/chamine.png",
+    "x": 7400,
+    "y": 380,
+    "largura": 140,
+    "altura": 170
     }
   ]
 }
