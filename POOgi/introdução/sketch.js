@@ -8,6 +8,15 @@ let plataformas = [];
 let itens = [];
 let obstaculos = [];
 
+let imgTelaInicial;
+let imgTelaInstrucoes;
+
+let telaInicial = true;
+let telaInstrucoes = false;
+
+let escalaInstrucoes = 0;
+let fechandoInstrucoes = false;
+
 let imgPortal;
 let imgCenario;
 let imgPlataforma;
@@ -51,6 +60,9 @@ let mapeamento = {
 
 async function setup() {
   createCanvas(800, 600);
+
+  imgTelaInicial = await loadImage("assets/tela-inicial.png");
+  imgTelaInstrucoes = await loadImage("assets/tela-instrucoes.png");
 
   // Guarda os dados das fases
   fases = {
@@ -166,15 +178,92 @@ async function carregarFase(fase) {
   };
 }
 
+function desenharTelaInicial() {
+  image(imgTelaInicial, 0, 0, 800, 600);
+
+  if (
+    mouseX > 263 &&
+    mouseX < 537 &&
+    mouseY > 378 &&
+    mouseY < 456
+  ) {
+    noStroke();
+    fill(255, 255, 255, 40);
+    rect(268, 382, 264, 69, 35);
+
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
+  }
+}
+
+function desenharTelaInstrucoes() {
+  background(0);
+
+  // Animação de abertura
+  if (!fechandoInstrucoes) {
+    escalaInstrucoes += 0.035;
+
+    if (escalaInstrucoes > 1) {
+      escalaInstrucoes = 1;
+    }
+  }
+
+  // Animação de fechamento
+  if (fechandoInstrucoes) {
+    escalaInstrucoes -= 0.035;
+
+    if (escalaInstrucoes <= 0) {
+      escalaInstrucoes = 0;
+      telaInstrucoes = false;
+      cursor(ARROW);
+      return;
+    }
+  }
+
+  // Desenha a imagem crescendo pelo centro
+  push();
+
+  translate(width / 2, height / 2);
+  scale(escalaInstrucoes);
+
+  imageMode(CENTER);
+  image(imgTelaInstrucoes, 0, 0, 800, 600);
+
+  pop();
+
+  // Efeito ao passar o mouse sobre Jogar
+  if (
+    escalaInstrucoes === 1 &&
+    !fechandoInstrucoes &&
+    mouseX > 265 &&
+    mouseX < 535 &&
+    mouseY > 467 &&
+    mouseY < 542
+  ) {
+    noStroke();
+    fill(255, 255, 255, 40);
+    rect(270, 473, 260, 64, 30);
+
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
+  }
+}
 
 function draw() {
-  if (executando) {
+  if (telaInicial) {
+    desenharTelaInicial();
+
+  } else if (telaInstrucoes) {
+    desenharTelaInstrucoes();
+
+  } else if (executando) {
     desenharJogo();
   } else {
     desenharGameOver();
   }
 }
-
 
 // Desenha o portal animado
 function desenharPortal() {
@@ -424,9 +513,40 @@ function desenharJogo() {
   personagem.desenhar();
 }
 
-
 function keyPressed() {
-  if (keyCode == 38) {
-    personagem.pular();
+  if (!telaInicial && !telaInstrucoes && executando) {
+    if (keyCode == 38) {
+      personagem.pular();
+    }
+  }
+}
+
+function mousePressed() {
+  // Botão Começar Aventura
+  if (telaInicial) {
+    if (
+      mouseX > 263 &&
+      mouseX < 537 &&
+      mouseY > 378 &&
+      mouseY < 456
+    ) {
+      telaInicial = false;
+      telaInstrucoes = true;
+      escalaInstrucoes = 0;
+      fechandoInstrucoes = false;
+    }
+
+  // Botão Jogar
+  } else if (telaInstrucoes) {
+    if (
+      escalaInstrucoes === 1 &&
+      !fechandoInstrucoes &&
+      mouseX > 265 &&
+      mouseX < 535 &&
+      mouseY > 467 &&
+      mouseY < 542
+    ) {
+      fechandoInstrucoes = true;
+    }
   }
 }
