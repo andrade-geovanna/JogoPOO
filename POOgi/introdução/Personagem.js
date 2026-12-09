@@ -30,12 +30,16 @@ class Personagem {
   }
 
   aplicarGravidade() {
-    const GRAVIDADE = 0.8;
+  const GRAVIDADE = 0.8;
 
-    this.y = this.y + this.vy;
-    this.vy = this.vy + GRAVIDADE;
+  this.y += this.vy;
+  this.vy += GRAVIDADE;
+
+  // Se estiver caindo ou subindo, não está no chão
+  if (this.vy !== 0) {
+    this.noChao = false;
   }
-
+}
   pisarNoChao(plataforma) {
     this.y = plataforma.y - this.altura;
     this.vy = 0;
@@ -47,12 +51,10 @@ class Personagem {
     this.vy = 0;
   }
 
-  pular() {
-    if (this.noChao) {
-      this.vy = -20;
-      this.noChao = false;
-    }
-  }
+pular() {
+  this.vy = -20;
+  this.noChao = false;
+}
 
   desenhar() {
     push();

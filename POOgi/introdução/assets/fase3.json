@@ -14,6 +14,22 @@
     "velocidadeCenario": 5
   },
 
+  "vidas": {
+  "ativo": true,
+  "quantidade": 5,
+  "colisoesParaPerderVida": 2
+},
+
+"rajadas": {
+  "ativo": true,
+  "intervalo": 2500,
+  "largura": 250,
+  "altura": 80,
+  "posicoesY": [120, 250, 370, 170, 290, 380],
+  "velocidades": [13]
+},
+
+
   "chao": {
   "imagem": "assets/plataforma3.png"
 },
