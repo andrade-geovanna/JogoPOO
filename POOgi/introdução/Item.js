@@ -1,4 +1,3 @@
-
 class Item {
   constructor(x, y, largura, altura, img) {
     this.x = x;
