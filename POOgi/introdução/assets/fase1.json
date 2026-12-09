@@ -298,6 +298,14 @@
       "altura": 100
     },
     {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 4390,
+      "y": 170,
+      "largura": 150,
+      "altura": 100
+    },
+    {
       "tipo": "vendedor",
       "imagem": "assets/vendedor.png",
       "x": 5700,
