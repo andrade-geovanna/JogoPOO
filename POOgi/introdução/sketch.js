@@ -1,4 +1,3 @@
-// http://10.12.130.53:5501/plataforma-aula/assets.zip
 
 let fases = {};
 let faseAtual;
@@ -7,12 +6,14 @@ let personagem;
 let plataformas = [];
 let itens = [];
 let obstaculos = [];
+let monstros = [];
 
 let imgPortal;
 let imgCenario;
 let imgPlataforma;
 let imgAkuma;
 let imgLadybug;
+let imgSentimonstro;
 
 let executando = true;
 let pontos = 0;
@@ -36,35 +37,32 @@ let mapeamento = {
       { x: 384, y: 0 },
       { x: 768, y: 0 },
       { x: 1152, y: 0 },
-
       { x: 0, y: 512 },
       { x: 384, y: 512 },
       { x: 768, y: 512 },
       { x: 1152, y: 512 }
     ],
-
     frameWidth: 384,
     frameHeight: 512
   }
 };
 
-
 async function setup() {
   createCanvas(800, 600);
 
-  // Guarda os dados das fases
   fases = {
     fase1: await loadJSON("assets/fase1.json"),
     fase2: await loadJSON("assets/fase2.json"),
     fase3: await loadJSON("assets/fase3.json")
   };
 
-  // Carrega imagens compartilhadas
   imgPortal = await loadImage("assets/portal.png");
   imgAkuma = await loadImage("assets/akuma.png");
   imgLadybug = await loadImage("assets/ladyParada.png");
 
-  // Cria o personagem (fase 1)
+  // Carrega a imagem dos Sentimonstros
+  imgSentimonstro = await loadImage("assets/sentimonstro_asa.png");
+
   let configPersonagem = fases.fase1.personagem;
 
   personagem = new Personagem(
@@ -75,20 +73,19 @@ async function setup() {
     imgLadybug
   );
 
-  // Carrega a primeira fase
   await carregarFase(fases.fase1);
 }
+
 
 // Carrega os elementos da fase recebida
 async function carregarFase(fase) {
   faseAtual = fase;
 
-  // Limpa as listas da fase anterior
   plataformas = [];
   itens = [];
   obstaculos = [];
+  monstros = [];
 
-  // Carrega o cenário
   imgCenario = await loadImage(fase.cenario.imagem);
 
   imgCenario.resize(
@@ -96,15 +93,12 @@ async function carregarFase(fase) {
     fase.cenario.altura
   );
 
-  // Carrega a imagem das plataformas
   if (fase.chao) {
     imgPlataforma = await loadImage(fase.chao.imagem);
-
   } else if (fase.teto) {
     imgPlataforma = await loadImage(fase.teto.imagem);
   }
 
-  // Carrega as plataformas
   for (let p of fase.plataformas) {
     plataformas.push(
       new Plataforma(
@@ -118,7 +112,6 @@ async function carregarFase(fase) {
     );
   }
 
-  // Posiciona o portal no final da última plataforma
   let ultimaPlataforma = plataformas[plataformas.length - 1];
 
   xPortal = ultimaPlataforma.x +
@@ -129,7 +122,6 @@ async function carregarFase(fase) {
   console.log("Portal X:", xPortal);
   console.log("Portal Y:", yPortal);
 
-  // Carrega os itens a partir do arquivo JSON
   for (let i of fase.itens) {
     itens.push(
       new Item(
@@ -142,7 +134,6 @@ async function carregarFase(fase) {
     );
   }
 
-  // Carrega os obstáculos
   for (let o of fase.obstaculos) {
     let imagem = await loadImage(o.imagem);
 
@@ -157,13 +148,58 @@ async function carregarFase(fase) {
     );
   }
 
-  // Configura a velocidade e a gravidade da fase
+  // Cria os Sentimonstros usando a classe Monstro
+  if (fase.monstros && faseAtual === fases.fase2) {
+    for (let m of fase.monstros) {
+      let monstro = new Monstro(
+        m.x,
+        m.y,
+        m.largura,
+        m.altura,
+        imgSentimonstro
+      );
+
+      monstros.push(monstro);
+    }
+  }
+
   velocidadeCenario = fase.personagem.velocidadeCenario;
 
   personagem.aplicarGravidade = function() {
     this.y += this.vy;
     this.vy += faseAtual.personagem.gravidade;
   };
+}
+
+
+// Desenha os monstros da fase 2
+function desenharMonstros() {
+  if (faseAtual !== fases.fase2) {
+    return;
+  }
+
+  for (let monstro of monstros) {
+    monstro.desenhar();
+  }
+}
+
+
+// Verifica colisão com os Sentimonstros
+function verificarColisaoMonstros() {
+  if (faseAtual !== fases.fase2) {
+    return;
+  }
+
+  for (let monstro of monstros) {
+    if (monstro.verificarColisao(personagem)) {
+      // Reinicia a personagem na fase 2
+      personagem.x = fases.fase2.personagem.xInicial;
+      personagem.y = fases.fase2.personagem.yInicial;
+      personagem.vy = 0;
+
+      break;
+    }
+  }
 }
 
 
@@ -180,12 +216,9 @@ function draw() {
 function desenharPortal() {
   let portal = mapeamento.portal;
 
-  // Escolhe o quadro da animação
   let indice = Math.floor(frameCount / 8) % portal.frames.length;
-
   let quadro = portal.frames[indice];
 
-  // Desenha somente o quadro selecionado
   image(
     imgPortal,
     xPortal,
@@ -253,6 +286,21 @@ function moverObstaculosDireita() {
 }
 
 
+// Movimenta os Sentimonstros
+function moverMonstrosEsquerda() {
+  for (let monstro of monstros) {
+    monstro.x -= velocidadeCenario;
+  }
+}
+
+
+function moverMonstrosDireita() {
+  for (let monstro of monstros) {
+    monstro.x += velocidadeCenario;
+  }
+}
+
+
 // Verifica a colisão com o portal
 function verificarColisaoPortal() {
   if (carregandoFase) {
@@ -263,15 +311,12 @@ function verificarColisaoPortal() {
 
   if (faseAtual === fases.fase1) {
     proximaFase = fases.fase2;
-
   } else if (faseAtual === fases.fase2) {
     proximaFase = fases.fase3;
-
   } else {
     return;
   }
 
-  // Verifica se a personagem encostou no portal
   let colidiu =
     personagem.x < xPortal + larguraPortal &&
     personagem.x + personagem.largura > xPortal &&
@@ -299,12 +344,10 @@ function verificarColisaoPortal() {
 function desenharJogo() {
   background(220);
 
-  // Desenha o cenário da fase carregada
   image(imgCenario, 0, 0);
 
   desenharPontuacao();
 
-  // Movimentação para a esquerda
   if (keyIsDown(LEFT_ARROW)) {
     personagem.olharParaEsquerda();
     personagem.correr();
@@ -312,12 +355,12 @@ function desenharJogo() {
     moverDireita(plataformas);
     moverDireita(itens);
     moverObstaculosDireita();
+    moverMonstrosDireita();
 
     if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
       xPortal += velocidadeCenario;
     }
 
-  // Movimentação para a direita
   } else if (keyIsDown(RIGHT_ARROW)) {
     personagem.olharParaDireita();
     personagem.correr();
@@ -325,6 +368,7 @@ function desenharJogo() {
     moverEsquerda(plataformas);
     moverEsquerda(itens);
     moverObstaculosEsquerda();
+    moverMonstrosEsquerda();
 
     if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
       xPortal -= velocidadeCenario;
@@ -334,15 +378,13 @@ function desenharJogo() {
     personagem.parar();
   }
 
-  // Atualiza a gravidade
   personagem.aplicarGravidade();
 
-  // Verifica se a personagem caiu
   if (personagem.y > height) {
     executando = false;
   }
 
-  // Verifica colisão com os itens
+  // Colisão com os itens
   for (let i = 0; i < itens.length; i++) {
     if (personagem.checarColisao(itens[i])) {
       itens.splice(i, 1);
@@ -351,37 +393,32 @@ function desenharJogo() {
     }
   }
 
-  // Verifica colisão com as plataformas
+  // Colisão com as plataformas
   for (let plataforma of plataformas) {
     let colisao = personagem.checarColisao(plataforma);
 
     if (colisao == 1) {
       personagem.pisarNoChao(plataforma);
-
     } else if (colisao == 2) {
       personagem.baterCabeca(plataforma);
     }
   }
 
-  // Verifica colisão com os obstáculos
+  // Colisão com obstáculos
   for (let obstaculo of obstaculos) {
     let colisao = personagem.checarColisao(obstaculo, 15);
 
     if (colisao == 1) {
-      // Permite ficar em cima do obstáculo
       personagem.pisarNoChao(obstaculo);
-
     } else if (colisao == 2) {
-      // Impede atravessar por baixo
       personagem.baterCabeca(obstaculo);
-
     } else if (colisao == 5) {
 
-      // Se bateu pela lateral, desfaz o movimento do cenário
       if (keyIsDown(RIGHT_ARROW)) {
         moverDireita(plataformas);
         moverDireita(itens);
         moverObstaculosDireita();
+        moverMonstrosDireita();
 
         if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
           xPortal += velocidadeCenario;
@@ -391,6 +428,7 @@ function desenharJogo() {
         moverEsquerda(plataformas);
         moverEsquerda(itens);
         moverObstaculosEsquerda();
+        moverMonstrosEsquerda();
 
         if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
           xPortal -= velocidadeCenario;
@@ -399,28 +437,33 @@ function desenharJogo() {
     }
   }
 
-  // Desenha as plataformas
+  // Desenha plataformas
   for (let plataforma of plataformas) {
     plataforma.desenhar();
   }
 
-  // Desenha os itens
+  // Desenha itens
   for (let item of itens) {
     item.desenhar();
   }
 
-  // Desenha os obstáculos
+  // Desenha obstáculos
   for (let obstaculo of obstaculos) {
     obstaculo.desenhar();
   }
 
-  // Desenha e verifica o portal nas fases 1 e 2
+  // Desenha Sentimonstros
+  desenharMonstros();
+
+  // Verifica colisão com Sentimonstros
+  verificarColisaoMonstros();
+
+  // Portal
   if (faseAtual === fases.fase1 || faseAtual === fases.fase2) {
     desenharPortal();
     verificarColisaoPortal();
   }
 
-  // Desenha a personagem
   personagem.desenhar();
 }
 
