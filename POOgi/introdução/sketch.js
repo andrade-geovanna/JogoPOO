@@ -235,7 +235,10 @@ function desenharTelaInicial() {
 
 
 function desenharTelaInstrucoes() {
-  background(0);
+  image(imgTelaInicial, 0, 0, 800, 600);
+  noStroke();
+  fill(0, 0, 0, 130);
+  rect(0, 0, 800, 600);
 
   // Animação de abertura
   if (!fechandoInstrucoes) {
