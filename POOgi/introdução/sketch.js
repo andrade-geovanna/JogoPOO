@@ -1,4 +1,3 @@
-
 let fases = {};
 let faseAtual;
 
@@ -61,6 +60,13 @@ let imgCenario;
 let imgPlataforma;
 let imgAkuma;
 let imgLadybug;
+
+// SPRITES DA LADY BELLA
+let imgRun;
+let imgJump;
+let imgIdle;
+let animacoesPersonagem;
+
 let imgSentimonstro;
 let imgEspinhos;
 
@@ -180,6 +186,57 @@ let mapeamento = {
 };
 
 
+// MAPEAMENTO DOS SPRITES DA LADY BELLA
+// Cada imagem possui 8 frames: 4 colunas e 2 linhas.
+// Cada frame mede 384 x 512 pixels.
+let mapeamentoPersonagem = {
+  correndo: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  },
+
+  pulando: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  },
+
+  parada: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  }
+};
+
+
 // ==========================================
 // CARREGAMENTO DE IMAGENS E JSON
 // ==========================================
@@ -258,9 +315,30 @@ async function setup() {
       "assets/akuma.png"
     );
 
-    imgLadybug = await carregarImagem(
-      "assets/ladyParada.png"
-    );
+    // CARREGA OS TRÊS SPRITES DA LADY BELLA
+    imgRun = await carregarImagem("assets/Run.png");
+    imgJump = await carregarImagem("assets/Jump.png");
+    imgIdle = await carregarImagem("assets/Idle.png");
+
+    console.log("RUN:", imgRun.width, imgRun.height);
+console.log("JUMP:", imgJump.width, imgJump.height);
+console.log("IDLE:", imgIdle.width, imgIdle.height);
+
+    // CRIA AS ANIMAÇÕES DA PERSONAGEM
+    animacoesPersonagem = {
+      correndo: new Animacao(
+        mapeamentoPersonagem.correndo,
+        imgRun
+      ),
+      pulando: new Animacao(
+        mapeamentoPersonagem.pulando,
+        imgJump
+      ),
+      parada: new Animacao(
+        mapeamentoPersonagem.parada,
+        imgIdle
+      )
+    };
 
     imgSentimonstro = await carregarImagem(
       "assets/sentimonstro_asa.png"
@@ -277,7 +355,7 @@ async function setup() {
       configPersonagem.yInicial,
       configPersonagem.largura,
       configPersonagem.altura,
-      imgLadybug
+      animacoesPersonagem
     );
 
     await carregarFase(fases.fase1);
@@ -479,15 +557,8 @@ async function carregarFase(fase) {
     this.vy += faseAtual.personagem.gravidade;
   };
 
-  // Animações da personagem
-  let cfgPersonagem = fase.personagem;
-
-  if (cfgPersonagem.animacoes) {
-    let imgSprite = await loadImage(cfgPersonagem.sprite);
-    personagem.configurarAnimacoes(cfgPersonagem, imgSprite);
-  } else {
-    personagem.configurarAnimacoes(null, null);
-  }
+  // Mantém os mesmos sprites da Lady Bella em todas as fases
+  personagem.configurarAnimacoes(animacoesPersonagem);
 
   // Abertura da fase
   if (fase.abertura) {

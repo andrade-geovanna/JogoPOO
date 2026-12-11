@@ -5,35 +5,35 @@ class Animacao {
 
     this.frameAtual = 0;
     this.ultimoTempo = 0;
+    this.intervalo = 100;
   }
 
   avancarFrame() {
     let atual = millis();
 
-    if (atual - this.ultimoTempo > 100) {
-      this.frameAtual = (this.frameAtual + 1) % this.mapeamento.frames.length;
+    if (atual - this.ultimoTempo >= this.intervalo) {
+      this.frameAtual++;
+
+      if (this.frameAtual >= this.mapeamento.frames.length) {
+        this.frameAtual = 0;
+      }
+
       this.ultimoTempo = atual;
     }
   }
 
-  desenharAmpliado(x, y, zoom) {
-    let largura = zoom * this.mapeamento.frameWidth;
-    let altura = zoom * this.mapeamento.frameHeight;
-
-    image(
-      this.sprites,
-      x,
-      y,
-      largura,
-      altura,
-      this.mapeamento.frames[this.frameAtual].x,
-      this.mapeamento.frames[this.frameAtual].y,
-      this.mapeamento.frameWidth,
-      this.mapeamento.frameHeight,
-    );
+  reiniciar() {
+    this.frameAtual = 0;
+    this.ultimoTempo = millis();
   }
 
   desenhar(x, y, largura, altura, olhandoDireita = true) {
+    let quadro = this.mapeamento.frames[this.frameAtual];
+
+    if (!quadro || !this.sprites) {
+      return;
+    }
+
     if (olhandoDireita) {
       image(
         this.sprites,
@@ -41,26 +41,29 @@ class Animacao {
         y,
         largura,
         altura,
-        this.mapeamento.frames[this.frameAtual].x,
-        this.mapeamento.frames[this.frameAtual].y,
+        quadro.x,
+        quadro.y,
         this.mapeamento.frameWidth,
-        this.mapeamento.frameHeight,
+        this.mapeamento.frameHeight
       );
     } else {
       push();
+
       translate(x + largura, y);
       scale(-1, 1);
+
       image(
         this.sprites,
         0,
         0,
         largura,
         altura,
-        this.mapeamento.frames[this.frameAtual].x,
-        this.mapeamento.frames[this.frameAtual].y,
+        quadro.x,
+        quadro.y,
         this.mapeamento.frameWidth,
-        this.mapeamento.frameHeight,
+        this.mapeamento.frameHeight
       );
+
       pop();
     }
   }
