@@ -69,10 +69,7 @@ let yPortal = 250;
 let xPortalSaida = 9500;
 let yPortalSaida = 250;
 
-// ==========================================
-// PORTAL DE CHEGADA
-// ==========================================
-
+// Portal de chegada
 let portalChegadaAtivo = false;
 let portalChegadaFrame = 0;
 let portalChegadaTempo = 0;
@@ -141,11 +138,7 @@ let mapeamento = {
   }
 };
 
-
-// ==========================================
-// CARREGAMENTO DE IMAGENS E JSON
-// ==========================================
-
+// Carregamento de imagens de json
 function carregarImagem(caminho) {
   return new Promise((resolve, reject) => {
     loadImage(
@@ -166,32 +159,18 @@ function carregarJSON(caminho) {
   });
 }
 
-
-// ==========================================
-// SETUP
-// ==========================================
-
+// Setup
 async function setup() {
   createCanvas(800, 600);
-
   background(0);
 
   try {
-    imgTelaInicial = await carregarImagem(
-      "assets/tela-inicial.png"
-    );
+    imgTelaInicial = await carregarImagem("assets/tela-inicial.png");
+    imgTelaInstrucoes = await carregarImagem("assets/tela-instrucoes.png");
 
-    imgTelaInstrucoes = await carregarImagem(
-      "assets/tela-instrucoes.png"
-    );
+    imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
-    imgMeteoro = await carregarImagem(
-      "assets/obstaculo.png"
-    );
-
-    imgVida = await carregarImagem(
-      "assets/jo.png"
-    );
+    imgVida = await carregarImagem("assets/jo.png");
 
     fases = {
       fase1: await carregarJSON("assets/fase1.json"),
@@ -199,29 +178,15 @@ async function setup() {
       fase3: await carregarJSON("assets/fase3.json")
     };
 
-    imgPortal = await carregarImagem(
-      "assets/portal.png"
-    );
+    imgPortal = await carregarImagem("assets/portal.png");
+    imgPortalFechando = await carregarImagem("assets/portalfechando.png");
 
-    imgPortalFechando = await carregarImagem(
-      "assets/portalfechando.png"
-    );
+    imgAkuma = await carregarImagem("assets/akuma.png");
+    imgSentimonstro = await carregarImagem("assets/sentimonstro_asa.png");
 
-    imgAkuma = await carregarImagem(
-      "assets/akuma.png"
-    );
+    imgLadybug = await carregarImagem("assets/ladyParada.png");
 
-    imgLadybug = await carregarImagem(
-      "assets/ladyParada.png"
-    );
-
-    imgSentimonstro = await carregarImagem(
-      "assets/sentimonstro_asa.png"
-    );
-
-    imgEspinhos = await carregarImagem(
-      "assets/espinhos2.png"
-    );
+    imgEspinhos = await carregarImagem("assets/espinhos2.png");
 
     let configPersonagem = fases.fase1.personagem;
 
@@ -242,11 +207,7 @@ async function setup() {
   }
 }
 
-
-// ==========================================
-// CARREGAMENTO DAS FASES
-// ==========================================
-
+// Carregamento das fases
 async function carregarFase(fase) {
   faseAtual = fase;
 
@@ -425,11 +386,7 @@ async function carregarFase(fase) {
   }
 }
 
-
-// ==========================================
-// PORTAL DE CHEGADA
-// ==========================================
-
+// Portal de chegada
 function iniciarPortalChegada() {
   if (faseAtual === fases.fase1) {
     portalChegadaAtivo = false;
@@ -512,11 +469,7 @@ function desenharPortalChegada() {
   );
 }
 
-
-// ==========================================
-// TELA INICIAL
-// ==========================================
-
+// Tela inicial
 function desenharTelaInicial() {
   image(
     imgTelaInicial,
@@ -550,11 +503,7 @@ function desenharTelaInicial() {
   }
 }
 
-
-// ==========================================
-// TELA DE INSTRUÇÕES
-// ==========================================
-
+// Tela de instruções
 function desenharTelaInstrucoes() {
   background(0);
 
@@ -644,11 +593,7 @@ function desenharTelaInstrucoes() {
   }
 }
 
-
-// ==========================================
-// DRAW
-// ==========================================
-
+// Draw
 function draw() {
   if (!jogoPronto) {
     background(20, 10, 35);
@@ -680,11 +625,7 @@ function draw() {
   }
 }
 
-
-// ==========================================
-// PORTAL ANIMADO
-// ==========================================
-
+// Portal animado
 function desenharPortal() {
   let portal = mapeamento.portal;
 
@@ -707,11 +648,7 @@ function desenharPortal() {
   );
 }
 
-
-// ==========================================
-// GAME OVER
-// ==========================================
-
+// Game over
 function desenharGameOver() {
   background(10, 5, 25);
 
@@ -734,11 +671,7 @@ function desenharGameOver() {
   );
 }
 
-
-// ==========================================
-// PONTUAÇÃO
-// ==========================================
-
+// Pontuação
 function desenharPontuacao() {
   fill("#ffffff83");
   noStroke();
@@ -768,7 +701,6 @@ function desenharPontuacao() {
   );
 }
 
-
 // Tela mostrada enquanto a próxima fase carrega
 function desenharCarregando() {
   background(10, 5, 25);
@@ -781,7 +713,6 @@ function desenharCarregando() {
   text("Carregando...", width / 2, height / 2);
   pop();
 }
-
 
 // Abertura da fase
 function desenharAbertura() {
@@ -823,11 +754,7 @@ function fecharAbertura() {
   ultimoMeteoro = millis();
 }
 
-
-// ==========================================
-// MOVIMENTAÇÃO
-// ==========================================
-
+// Movimentação
 function moverEsquerda(lista) {
   for (let elemento of lista) {
     elemento.x -= velocidadeCenario;
@@ -876,11 +803,7 @@ function moverMonstrosDireita() {
   }
 }
 
-
-// ==========================================
-// SENTIMONSTROS
-// ==========================================
-
+// Sentimonstros
 function desenharMonstros() {
   if (faseAtual !== fases.fase2) {
     return;
@@ -890,7 +813,6 @@ function desenharMonstros() {
     monstro.desenhar();
   }
 }
-
 
 function verificarColisaoMonstros() {
   if (
@@ -929,11 +851,7 @@ function verificarColisaoMonstros() {
   }
 }
 
-
-// ==========================================
-// COLISÃO COM ESPINHOS
-// ==========================================
-
+// Colisão com espinhos
 function verificarColisaoEspinhos() {
   if (
     faseAtual !== fases.fase2 ||
