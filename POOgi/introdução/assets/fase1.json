@@ -12,105 +12,105 @@
     "altura": 180,
     "gravidade": 0.8,
     "velocidadeCenario": 15
-},
+  },
 
   "chao": {
-  "imagem": "assets/chao.png"
-},
+    "imagem": "assets/chao.png"
+  },
 
   "plataformas": [
-  {
-   "x": 0,
-   "y": 500, 
-   "largura": 800,
-   "altura": 100,
-   "n": 1
-  },
-  {
-    "x": 800, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 1600, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 2400,
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 3200, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 4000, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 4800,
-    "y": 500,
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 5600, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 6400, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 7200, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 8000, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 8800, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 9600,
-    "y": 500,
-    "largura": 800,
-    "altura": 100,
-    "n": 1
-  }
-],
+    {
+      "x": 0,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 1600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 2400,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 3200,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 4000,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 4800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 5600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 6400,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 7200,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 8000,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 8800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 9600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    }
+  ],
 
   "itens": [
     {
@@ -164,7 +164,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 1000,
+      "x": 1200,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -172,7 +172,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 1130,
+      "x": 1330,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -180,55 +180,119 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 1060,
+      "x": 1260,
       "y": 350,
       "largura": 150,
       "altura": 100
     },
     {
-      "tipo": "cavalete",
-      "imagem": "assets/cavalete.png",
-      "x": 1600,
-      "y": 370,
+      "tipo": "floreira",
+      "imagem": "assets/floreira.png",
+      "x": 1270,
+      "y": 290,
+      "largura": 130,
+      "altura": 70
+    },
+    {
+      "tipo": "barreira",
+      "imagem": "assets/barreira de obra.png",
+      "x": 2000,
+      "y": 390,
       "largura": 200,
       "altura": 150
     },
     {
-      "tipo": "senhor pombo",
+      "tipo": "hidrante",
+      "imagem": "assets/hidrante.png",
+      "x": 2360,
+      "y": 410,
+      "largura": 75,
+      "altura": 100
+    },
+    {
+      "tipo": "barreira",
+      "imagem": "assets/barreira de obra.png",
+      "x": 2600,
+      "y": 390,
+      "largura": 200,
+      "altura": 150
+    },
+    {
+      "tipo": "floreira",
+      "imagem": "assets/floreira.png",
+      "x": 3480,
+      "y": 450,
+      "largura": 130,
+      "altura": 70
+    },
+    {
+      "tipo": "banca",
+      "imagem": "assets/bancaJornais.png",
+      "x": 3600,
+      "y": 330,
+      "largura": 300,
+      "altura": 200
+    },
+    {
+      "tipo": "floreira",
+      "imagem": "assets/floreira.png",
+      "x": 3900,
+      "y": 450,
+      "largura": 130,
+      "altura": 70
+    },
+    {
+      "tipo": "senhorPombo",
       "imagem": "assets/senhor pombo.png",
-      "x": 2200,
-      "y": 270,
-      "largura": 350,
-      "altura": 250
+      "x": 4400,
+      "y": 320,
+      "largura": 300,
+      "altura": 200
     },
     {
       "tipo": "lixeira",
       "imagem": "assets/lixeira.png",
-      "x": 2600,
+      "x": 4800,
       "y": 390,
       "largura": 70,
       "altura": 120
     },
     {
-      "tipo": "barreira de obra",
-      "imagem": "assets/barreira de obra.png",
-      "x": 3200,
-      "y": 370,
-      "largura": 200,
+      "tipo": "bicicleta",
+      "imagem": "assets/bicicleta.png",
+      "x": 5200,
+      "y": 350,
+      "largura": 220,
       "altura": 150
     },
     {
-      "tipo": "barreira de obra",
-      "imagem": "assets/barreira de obra.png",
-      "x": 3600,
-      "y": 370,
+      "tipo": "vendedor",
+      "imagem": "assets/vendedor.png",
+      "x": 5800,
+      "y": 210,
+      "largura": 400,
+      "altura": 300
+    },
+    {
+      "tipo": "mesaCadeiras",
+      "imagem": "assets/mesaCadeiras.png",
+      "x": 6400,
+      "y": 250,
+      "largura": 280,
+      "altura": 250
+    },
+    {
+      "tipo": "espinhos",
+      "imagem": "assets/espinhos.png",
+      "x": 6900,
+      "y": 420,
       "largura": 200,
-      "altura": 150
+      "altura": 100
     },
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4200,
+      "x": 7400,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -236,7 +300,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4330,
+      "x": 7530,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -244,7 +308,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4460,
+      "x": 7650,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -252,7 +316,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4590,
+      "x": 7780,
       "y": 440,
       "largura": 150,
       "altura": 100
@@ -260,7 +324,15 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4260,
+      "x": 7910,
+      "y": 440,
+      "largura": 150,
+      "altura": 100
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 7450,
       "y": 350,
       "largura": 150,
       "altura": 100
@@ -268,7 +340,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4390,
+      "x": 7580,
       "y": 350,
       "largura": 150,
       "altura": 100
@@ -276,7 +348,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4520,
+      "x": 7710,
       "y": 350,
       "largura": 150,
       "altura": 100
@@ -284,7 +356,15 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4330,
+      "x": 7840,
+      "y": 350,
+      "largura": 150,
+      "altura": 100
+    },
+    {
+      "tipo": "caixa",
+      "imagem": "assets/caixa.png",
+      "x": 7580,
       "y": 260,
       "largura": 150,
       "altura": 100
@@ -292,7 +372,7 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4450,
+      "x": 7710,
       "y": 260,
       "largura": 150,
       "altura": 100
@@ -300,18 +380,34 @@
     {
       "tipo": "caixa",
       "imagem": "assets/caixa.png",
-      "x": 4390,
+      "x": 7640,
       "y": 170,
       "largura": 150,
       "altura": 100
     },
     {
-      "tipo": "vendedor",
-      "imagem": "assets/vendedor.png",
-      "x": 5700,
-      "y": 270,
-      "largura": 400,
-      "altura": 300
+      "tipo": "espinhos",
+      "imagem": "assets/espinhos.png",
+      "x": 8400,
+      "y": 420,
+      "largura": 200,
+      "altura": 100
+    },
+    {
+      "tipo": "hidrante",
+      "imagem": "assets/hidrante.png",
+      "x": 8750,
+      "y": 410,
+      "largura": 65,
+      "altura": 90
+    },
+    {
+      "tipo": "espinhos",
+      "imagem": "assets/espinhos.png",
+      "x": 9000,
+      "y": 420,
+      "largura": 200,
+      "altura": 100
     }
   ],
 
