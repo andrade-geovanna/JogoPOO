@@ -90,6 +90,12 @@ let animacaoSaidaAtiva = false;
 let xFinalChegada = 0;
 let velocidadeSaidaPersonagem = 3.5;
 
+// Abertura da fase (aparece só nas fases que têm "abertura" no JSON)
+let aberturaAtiva = false;
+let imgAbertura = null;
+let duracaoAbertura = 0;
+let inicioAbertura = 0;
+
 // Mapeamento dos quadros do portal
 let mapeamento = {
   portal: {
@@ -329,6 +335,7 @@ async function carregarFase(fase) {
       90;
   }
 
+  // Carrega os itens
   console.log("Portal de saída X:", xPortalSaida);
   console.log("Portal de saída Y:", yPortalSaida);
 
@@ -396,6 +403,26 @@ async function carregarFase(fase) {
 
     this.vy += faseAtual.personagem.gravidade;
   };
+
+  // Animações da personagem (só nas fases que têm "animacoes" no JSON)
+  let cfgPersonagem = fase.personagem;
+
+  if (cfgPersonagem.animacoes) {
+    let imgSprite = await loadImage(cfgPersonagem.sprite);
+    personagem.configurarAnimacoes(cfgPersonagem, imgSprite);
+  } else {
+    personagem.configurarAnimacoes(null, null);
+  }
+
+  // Abertura da fase (só nas fases que têm "abertura" no JSON)
+  if (fase.abertura) {
+    imgAbertura = await loadImage(fase.abertura.imagem);
+    duracaoAbertura = fase.abertura.duracao || 4000;
+    inicioAbertura = millis();
+    aberturaAtiva = true;
+  } else {
+    aberturaAtiva = false;
+  }
 }
 
 
@@ -535,6 +562,7 @@ function desenharTelaInicial() {
 // ==========================================
 
 function desenharTelaInstrucoes() {
+  background(0);
   image(
     imgTelaInicial,
     0,
@@ -746,6 +774,64 @@ function desenharPontuacao() {
 }
 
 
+// Tela mostrada enquanto a próxima fase carrega
+function desenharCarregando() {
+  background(10, 5, 25);
+
+  push();
+  fill("white");
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textSize(30);
+  text("Carregando...", width / 2, height / 2);
+  pop();
+}
+
+
+// Abertura da fase: a imagem cresce a partir do centro
+function desenharAbertura() {
+  background(0);
+
+  let tempo = millis() - inicioAbertura;
+  let duracaoEntrada = 600; // tempo que a imagem leva para crescer
+
+  // cresce do centro, desacelerando no final
+  let progresso = constrain(tempo / duracaoEntrada, 0, 1);
+  let escala = 1 - pow(1 - progresso, 3);
+
+  if (escala > 0) {
+    push();
+    translate(width / 2, height / 2);
+    scale(escala);
+    imageMode(CENTER);
+    image(imgAbertura, 0, 0, width, height);
+    pop();
+  }
+
+  // dica para continuar, depois que deu tempo de ler
+  if (tempo > 2000) {
+    push();
+    fill(255);
+    noStroke();
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text("Pressione qualquer tecla para continuar", width / 2, height - 25);
+    pop();
+  }
+
+  if (tempo >= duracaoAbertura) {
+    fecharAbertura();
+  }
+}
+
+
+function fecharAbertura() {
+  aberturaAtiva = false;
+  ultimoMeteoro = millis(); // o primeiro meteoro não vem de uma vez
+}
+
+
+// Movimenta plataformas e itens
 // ==========================================
 // MOVIMENTAÇÃO
 // ==========================================
@@ -936,6 +1022,12 @@ function verificarColisaoPortal() {
         personagem.x =
           proximaFase.personagem.xInicial;
 
+      carregandoFase = false;
+
+    }).catch(erro => {
+      console.error("Erro ao carregar fase:", erro);
+      carregandoFase = false;
+    });
         personagem.y =
           proximaFase.personagem.yInicial;
 
@@ -966,7 +1058,8 @@ function verificarColisaoPortal() {
         carregandoFase = false;
       });
   }
-}
+
+
 
 
 // ==========================================
@@ -974,6 +1067,18 @@ function verificarColisaoPortal() {
 // ==========================================
 
 function desenharJogo() {
+  // Enquanto a próxima fase carrega, o jogo fica parado
+  if (carregandoFase) {
+    desenharCarregando();
+    return;
+  }
+
+  // Abertura da fase: jogo parado enquanto ela aparece
+  if (aberturaAtiva) {
+    desenharAbertura();
+    return;
+  }
+
   background(220);
 
   image(
@@ -1271,6 +1376,16 @@ function keyPressed() {
     return;
   }
 
+  // Durante a abertura, a tecla só serve para fechá-la
+  if (aberturaAtiva) {
+    if (millis() - inicioAbertura > 800) {
+      fecharAbertura();
+    }
+    return;
+  }
+
+  if (!telaInicial && !telaInstrucoes && executando) {
+    if (key === "ArrowUp") {
   if (
     !telaInicial &&
     !telaInstrucoes &&
@@ -1283,6 +1398,12 @@ function keyPressed() {
     ) {
       personagem.pular();
     }
+
+    if (key === " ") {
+      personagem.atacar();
+    }
+  }
+}
   }
 }
 
@@ -1463,6 +1584,7 @@ async function reiniciarJogo() {
 
   executando = true;
   carregandoFase = false;
+  aberturaAtiva = false;
 
   telaInicial = true;
   telaInstrucoes = false;

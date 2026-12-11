@@ -4,36 +4,142 @@
     "largura": 800,
     "altura": 600
   },
-
+  "abertura": {
+    "imagem": "assets/abertura3.png",
+    "duracao": 8000
+  },
   "personagem": {
     "xInicial": 100,
     "yInicial": 300,
     "largura": 180,
     "altura": 180,
     "gravidade": 0.8,
-    "velocidadeCenario": 5
+    "velocidadeCenario": 5,
+    "sprite": "assets/sprite3.png",
+    "escala": 0.7,
+    "animacoes": {
+      "parada": {
+        "frames": [
+          {
+            "x": 16,
+            "y": 32,
+            "w": 201,
+            "h": 280,
+            "ax": 119
+          }
+        ]
+      },
+      "andar": {
+        "fps": 8,
+        "frames": [
+          {
+            "x": 265,
+            "y": 35,
+            "w": 206,
+            "h": 273,
+            "ax": 130
+          },
+          {
+            "x": 477,
+            "y": 35,
+            "w": 182,
+            "h": 276,
+            "ax": 110
+          },
+          {
+            "x": 666,
+            "y": 39,
+            "w": 186,
+            "h": 272,
+            "ax": 107
+          }
+        ]
+      },
+      "pular": {
+        "frames": [
+          {
+            "x": 262,
+            "y": 393,
+            "w": 213,
+            "h": 218,
+            "ax": 110
+          },
+          {
+            "x": 495,
+            "y": 348,
+            "w": 194,
+            "h": 258,
+            "ax": 121
+          },
+          {
+            "x": 725,
+            "y": 350,
+            "w": 209,
+            "h": 239,
+            "ax": 120
+          }
+        ]
+      },
+      "ataque": {
+        "fps": 8,
+        "frames": [
+          {
+            "x": 22,
+            "y": 731,
+            "w": 216,
+            "h": 238,
+            "ax": 128
+          },
+          {
+            "x": 292,
+            "y": 734,
+            "w": 313,
+            "h": 236,
+            "ax": 122
+          },
+          {
+            "x": 639,
+            "y": 729,
+            "w": 319,
+            "h": 239,
+            "ax": 122
+          },
+          {
+            "x": 984,
+            "y": 734,
+            "w": 276,
+            "h": 238,
+            "ax": 127
+          }
+        ]
+      }
+    }
   },
-
   "vidas": {
-  "ativo": true,
-  "quantidade": 5,
-  "colisoesParaPerderVida": 2
-},
-
-"rajadas": {
-  "ativo": true,
-  "intervalo": 2500,
-  "largura": 250,
-  "altura": 80,
-  "posicoesY": [120, 250, 370, 170, 290, 380],
-  "velocidades": [13]
-},
-
-
+    "ativo": true,
+    "quantidade": 5,
+    "colisoesParaPerderVida": 2
+  },
+  "rajadas": {
+    "ativo": true,
+    "intervalo": 2500,
+    "largura": 250,
+    "altura": 80,
+    "posicoesY": [
+      120,
+      250,
+      370,
+      170,
+      290,
+      380
+    ],
+    "velocidades": [
+      13
+    ]
+  },
   "chao": {
-  "imagem": "assets/plataforma3.png"
-},
-
+    "imagem": "assets/plataforma3.png"
+  },
   "plataformas": [
     {
       "x": 20,
