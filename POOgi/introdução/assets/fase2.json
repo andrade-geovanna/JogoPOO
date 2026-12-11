@@ -1,3 +1,4 @@
+
 {
   "cenario": {
     "imagem": "assets/cenario2.png",
@@ -11,106 +12,106 @@
     "largura": 180,
     "altura": 180,
     "gravidade": 0.8,
-    "velocidadeCenario": 15
-},
+    "velocidadeCenario": 7
+  },
 
-"teto": {
-  "imagem": "assets/teto.png"
-},
+  "teto": {
+    "imagem": "assets/teto.png"
+  },
 
   "plataformas": [
-  {
-   "x": 0,
-   "y": 500, 
-   "largura": 800,
-   "altura": 100,
-   "n": 1
-  },
-  {
-    "x": 800, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 1600, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 2400,
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 3200, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 4000, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 4800,
-    "y": 500,
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 5600, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 6400, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 7200, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 8000, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 8800, 
-    "y": 500, 
-    "largura": 800, 
-    "altura": 100,
-    "n": 1
-  },
-  {
-    "x": 9600,
-    "y": 500,
-    "largura": 800,
-    "altura": 100,
-    "n": 1
-  }
-],
+    {
+      "x": 0,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 1600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 2400,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 3200,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 4000,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 4800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 5600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 6400,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 7200,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 8000,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 8800,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    },
+    {
+      "x": 9600,
+      "y": 500,
+      "largura": 800,
+      "altura": 100,
+      "n": 1
+    }
+  ],
 
   "itens": [
     {
@@ -136,7 +137,7 @@
     },
     {
       "tipo": "akuma",
-      "x": 1800,
+      "x": 1970,
       "y": 200,
       "largura": 50,
       "altura": 50
@@ -203,83 +204,138 @@
       "y": 320,
       "largura": 50,
       "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 6400,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 6800,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 7400,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
+    },
+     {
+      "tipo": "akuma",
+      "x": 7600,
+      "y": 320,
+      "largura": 50,
+      "altura": 50
     }
   ],
 
-  "monstros": [],
+  "monstros": [
+  {
+    "tipo": "sentimonstro",
+    "x": 1700,
+    "y": 280,
+    "largura": 120,
+    "altura": 150
+  },
+  
+  {
+    "tipo": "sentimonstro",
+    "x": 7100,
+    "y": 280,
+    "largura": 120,
+    "altura": 150
+  },
+  {
+    "tipo": "sentimonstro",
+    "x": 10800,
+    "y": 280,
+    "largura": 120,
+    "altura": 150
+  }
+],
 
-  "obstaculos":[
+  "obstaculos": [
+  
     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 500,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 3200,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
     },
+   
     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 1800,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
-    },
-    {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 2600,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 6000,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
     },
     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 3600,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 7550,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
     },
     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 4500,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 9000,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
     },
+  
     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 5200,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
-    },
-     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 5900,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
-    },
-     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 6600,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
-    },
-     {
-    "tipo": "chamine",
-    "imagem": "assets/chamine.png",
-    "x": 7400,
-    "y": 380,
-    "largura": 140,
-    "altura": 170
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 9600,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
     }
-  ]
+    
+  ],
+  "espinhos": [
+  {
+    "x": 1000,
+    "y": 450,
+    "largura": 200,
+    "altura": 100
+  },
+  {
+    "x": 2800,
+    "y": 450,
+    "largura": 200,
+    "altura": 100
+  },
+  {
+    "x": 4500,
+    "y": 450,
+    "largura": 200,
+    "altura": 100
+  },
+   {
+    "x": 6500,
+    "y": 450,
+    "largura": 200,
+    "altura": 100
+  },
+   {
+    "x": 8200,
+    "y": 450,
+    "largura": 200,
+    "altura": 100
+  }
+]
 }

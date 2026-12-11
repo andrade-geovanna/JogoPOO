@@ -1,51 +1,68 @@
+
 class Monstro {
-  constructor(x, y, vx, vy, largura, altura, animacao) {
+  constructor(x, y, largura, altura, imagem) {
     this.x = x;
     this.y = y;
-    this.vx = vx;
-    this.vy = vy;
     this.largura = largura;
     this.altura = altura;
-    this.animacao = animacao;
-    this.olhandoDireita = false;
+    this.imagem = imagem;
 
-    this.xInicial = x;
-    this.yInicial = y;
-    this.amplitude = 50;
+    this.frame = 0;
+    this.totalFrames = 8;
+    this.tempoAnimacao = 0;
+    this.velocidadeAnimacao = 100;
+
+    this.frameLargura = 313;
+    this.frameAltura = 600;
   }
 
-  mover() {
-    this.x += this.vx;
-    this.y += this.vy;
-
-    if (this.x < this.xInicial || this.x > this.xInicial + this.amplitude) {
-      this.vx = -this.vx;
-      this.olhandoDireita = !this.olhandoDireita;
+  animar() {
+    if (millis() - this.tempoAnimacao > this.velocidadeAnimacao) {
+      this.frame = (this.frame + 1) % this.totalFrames;
+      this.tempoAnimacao = millis();
     }
-
-    if (this.y < this.yInicial || this.y > this.yInicial + this.amplitude) {
-      this.vy = -this.vy;
-    }
-  }
-
-  moverDireita() {
-    this.x += 5;
-    this.xInicial += 5;
-  }
-
-  moverEsquerda() {
-    this.x -= 5;
-    this.xInicial -= 5;
   }
 
   desenhar() {
-    this.animacao.avancarFrame();
-    this.animacao.desenhar(
+    this.animar();
+
+    let coluna = this.frame % 4;
+    let linha = Math.floor(this.frame / 4);
+
+    image(
+      this.imagem,
       this.x,
       this.y,
       this.largura,
       this.altura,
-      this.olhandoDireita,
+      coluna * this.frameLargura,
+      linha * this.frameAltura,
+      this.frameLargura,
+      this.frameAltura
     );
+  }
+
+  verificarColisao(personagem) {
+    let colidiu =
+      personagem.x + personagem.largura > this.x &&
+      personagem.x < this.x + this.largura &&
+      personagem.y + personagem.altura > this.y &&
+      personagem.y < this.y + this.altura;
+
+    if (colidiu) {
+      // Se a Ladybug estiver vindo pela esquerda
+      if (personagem.x < this.x) {
+        personagem.x = this.x - personagem.largura;
+      } 
+      // Se estiver vindo pela direita
+      else {
+        personagem.x = this.x + this.largura;
+      }
+
+      // Impede que ela continue avançando
+      personagem.vx = 0;
+    }
+
+    return colidiu;
   }
 }
