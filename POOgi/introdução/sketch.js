@@ -8,13 +8,6 @@ let obstaculos = [];
 let monstros = [];
 let espinhos = [];
 
-// POÇAS AKUMATIZADAS
-let imgPocao;
-let pocoesAkumatizadas = [];
-let velocidadeCenarioNormal = 5;
-let personagemNaPocao = false;
-let fatorLentidaoPocao = 0.45;
-
 let imgTelaInicial;
 let imgTelaInstrucoes;
 
@@ -31,12 +24,6 @@ let imgVida;
 let meteoros = [];
 let vidas = 5;
 let toques = 0;
-
-// POMBOS
-let imgPombo;
-let pombos = [];
-let ultimoPombo = 0;
-let intervaloPombo = 8000;
 
 // Controle de colisão com espinhos
 let tempoUltimaColisaoEspinho = 0;
@@ -89,7 +76,7 @@ let yPortal = 250;
 let xPortalSaida = 9500;
 let yPortalSaida = 250;
 
-// PORTAL DE CHEGADA
+// Portal de chegada
 let portalChegadaAtivo = false;
 let portalChegadaFrame = 0;
 let portalChegadaTempo = 0;
@@ -106,11 +93,6 @@ let velocidadeAnimacaoPortalChegada = 7;
 let animacaoSaidaAtiva = false;
 let xFinalChegada = 0;
 let velocidadeSaidaPersonagem = 3.5;
-
-
-// ==========================================
-// MAPEAMENTO DOS SPRITES
-// ==========================================
 
 // Abertura da fase
 let aberturaAtiva = false;
@@ -160,28 +142,6 @@ let mapeamento = {
 
     frameWidth: 256,
     frameHeight: 384
-  },
-
-  pombo: {
-    frames: [
-      { x: 0, y: 0 },
-      { x: 384, y: 0 },
-      { x: 768, y: 0 },
-      { x: 1152, y: 0 },
-
-      { x: 0, y: 341.33 },
-      { x: 384, y: 341.33 },
-      { x: 768, y: 341.33 },
-      { x: 1152, y: 341.33 },
-
-      { x: 0, y: 682.67 },
-      { x: 384, y: 682.67 },
-      { x: 768, y: 682.67 },
-      { x: 1152, y: 682.67 }
-    ],
-
-    frameWidth: 384,
-    frameHeight: 341.33
   }
 };
 
@@ -241,6 +201,7 @@ let mapeamentoPersonagem = {
 // CARREGAMENTO DE IMAGENS E JSON
 // ==========================================
 
+// Carregamento de imagens de json
 function carregarImagem(caminho) {
   return new Promise((resolve, reject) => {
     loadImage(
@@ -261,41 +222,18 @@ function carregarJSON(caminho) {
   });
 }
 
-
-// ==========================================
-// SETUP
-// ==========================================
-
+// Setup
 async function setup() {
   createCanvas(800, 600);
-
   background(0);
 
   try {
-    imgTelaInicial = await carregarImagem(
-      "assets/tela-inicial.png"
-    );
+    imgTelaInicial = await carregarImagem("assets/tela-inicial.png");
+    imgTelaInstrucoes = await carregarImagem("assets/tela-instrucoes.png");
 
-    imgTelaInstrucoes = await carregarImagem(
-      "assets/tela-instrucoes.png"
-    );
+    imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
-    imgMeteoro = await carregarImagem(
-      "assets/obstaculo.png"
-    );
-
-    imgVida = await carregarImagem(
-      "assets/jo.png"
-    );
-
-    imgPombo = await carregarImagem(
-      "assets/pombosvoando.png"
-    );
-
-    // CARREGA A POÇA AKUMATIZADA
-    imgPocao = await carregarImagem(
-      "assets/poçãoakumatizada.png"
-    );
+    imgVida = await carregarImagem("assets/jo.png");
 
     fases = {
       fase1: await carregarJSON("assets/fase1.json"),
@@ -303,17 +241,13 @@ async function setup() {
       fase3: await carregarJSON("assets/fase3.json")
     };
 
-    imgPortal = await carregarImagem(
-      "assets/portal.png"
-    );
+    imgPortal = await carregarImagem("assets/portal.png");
+    imgPortalFechando = await carregarImagem("assets/portalfechando.png");
 
-    imgPortalFechando = await carregarImagem(
-      "assets/portalfechando.png"
-    );
+    imgAkuma = await carregarImagem("assets/akuma.png");
+    imgSentimonstro = await carregarImagem("assets/sentimonstro_asa.png");
 
-    imgAkuma = await carregarImagem(
-      "assets/akuma.png"
-    );
+    imgLadybug = await carregarImagem("assets/ladyParada.png");
 
     // CARREGA OS TRÊS SPRITES DA LADY BELLA
     imgRun = await carregarImagem("assets/Run.png");
@@ -347,6 +281,7 @@ console.log("IDLE:", imgIdle.width, imgIdle.height);
     imgEspinhos = await carregarImagem(
       "assets/espinhos2.png"
     );
+    imgEspinhos = await carregarImagem("assets/espinhos2.png");
 
     let configPersonagem = fases.fase1.personagem;
 
@@ -367,22 +302,9 @@ console.log("IDLE:", imgIdle.width, imgIdle.height);
   }
 }
 
-
-// ==========================================
-// CARREGAMENTO DAS FASES
-// ==========================================
-
+// Carregamento das fases
 async function carregarFase(fase) {
   faseAtual = fase;
-
-  // RESTAURA A VELOCIDADE NORMAL
-  velocidadeCenarioNormal =
-    fase.personagem.velocidadeCenario;
-
-  velocidadeCenario = velocidadeCenarioNormal;
-
-  personagemNaPocao = false;
-  pocoesAkumatizadas = [];
 
   if (fase === fases.fase2) {
     vidas = 5;
@@ -392,14 +314,6 @@ async function carregarFase(fase) {
 
     tempoUltimaColisaoMonstro =
       millis() - intervaloInvulnerabilidadeMonstro;
-
-    // REINICIA OS POMBOS AO ENTRAR NA FASE 2
-    pombos = [];
-    ultimoPombo = millis() - intervaloPombo;
-  }
-
-  if (fase !== fases.fase2) {
-    pombos = [];
   }
 
   if (fase === fases.fase3) {
@@ -459,17 +373,6 @@ async function carregarFase(fase) {
         imgPlataforma
       )
     );
-  }
-
-  // CARREGA AS POÇAS DEFINIDAS NO JSON
-  // SOMENTE NA FASE 2
-  if (fase === fases.fase2 && fase.pocoes) {
-    pocoesAkumatizadas = fase.pocoes.map(pocao => ({
-      x: pocao.x,
-      y: pocao.y,
-      largura: pocao.largura,
-      altura: pocao.altura
-    }));
   }
 
   let ultimaPlataforma =
@@ -549,7 +452,7 @@ async function carregarFase(fase) {
   }
 
   velocidadeCenario =
-    velocidadeCenarioNormal;
+    fase.personagem.velocidadeCenario;
 
   personagem.aplicarGravidade = function() {
     this.y += this.vy;
@@ -571,140 +474,7 @@ async function carregarFase(fase) {
   }
 }
 
-
-// ==========================================
-// POÇAS AKUMATIZADAS
-// ==========================================
-
-// VERIFICA SE A LADYBUG ESTÁ SOBRE UMA POÇA
-
-function atualizarLentidaoPocao() {
-  personagemNaPocao = false;
-
-  if (
-    faseAtual !== fases.fase2 ||
-    animacaoSaidaAtiva
-  ) {
-    velocidadeCenario = velocidadeCenarioNormal;
-    return;
-  }
-
-  for (let pocao of pocoesAkumatizadas) {
-    let colidiu =
-      personagem.x < pocao.x + pocao.largura &&
-      personagem.x + personagem.largura > pocao.x &&
-      personagem.y < pocao.y + pocao.altura &&
-      personagem.y + personagem.altura > pocao.y;
-
-    if (colidiu) {
-      personagemNaPocao = true;
-      break;
-    }
-  }
-
-  if (personagemNaPocao) {
-    velocidadeCenario =
-      velocidadeCenarioNormal * fatorLentidaoPocao;
-
-  } else {
-    velocidadeCenario =
-      velocidadeCenarioNormal;
-  }
-}
-
-
-// DESENHA AS POÇAS
-
-function desenharPocoesAkumatizadas() {
-  if (faseAtual !== fases.fase2) {
-    return;
-  }
-
-  for (let pocao of pocoesAkumatizadas) {
-    image(
-      imgPocao,
-      pocao.x,
-      pocao.y,
-      pocao.largura,
-      pocao.altura
-    );
-  }
-}
-
-
-// ==========================================
-// POMBOS VOANDO - FASE 2
-// ==========================================
-
-function criarPombo() {
-  pombos.push({
-    x: width + random(20, 180),
-    y: random(55, 430),
-    largura: random(65, 100),
-    altura: random(58, 90),
-    velocidade: random(2, 4),
-    frame: floor(random(0, 12)),
-    tempoFrame: millis(),
-    velocidadeAnimacao: random(75, 115)
-  });
-}
-
-
-function atualizarEDesenharPombos() {
-  if (faseAtual !== fases.fase2) {
-    return;
-  }
-
-  if (millis() - ultimoPombo >= intervaloPombo) {
-    criarPombo();
-    ultimoPombo = millis();
-  }
-
-  let sprite = mapeamento.pombo;
-
-  for (let i = pombos.length - 1; i >= 0; i--) {
-    let pombo = pombos[i];
-
-    pombo.x -= pombo.velocidade;
-
-    if (
-      millis() - pombo.tempoFrame >=
-      pombo.velocidadeAnimacao
-    ) {
-      pombo.frame++;
-
-      if (pombo.frame >= sprite.frames.length) {
-        pombo.frame = 0;
-      }
-
-      pombo.tempoFrame = millis();
-    }
-
-    let quadro = sprite.frames[pombo.frame];
-
-    image(
-      imgPombo,
-      pombo.x,
-      pombo.y,
-      pombo.largura,
-      pombo.altura,
-      quadro.x,
-      quadro.y,
-      sprite.frameWidth,
-      sprite.frameHeight
-    );
-
-    if (pombo.x + pombo.largura < 0) {
-      pombos.splice(i, 1);
-    }
-  }
-}
-
-
-// ==========================================
-// PORTAL DE CHEGADA
-// ==========================================
-
+// Portal de chegada
 function iniciarPortalChegada() {
   if (faseAtual === fases.fase1) {
     portalChegadaAtivo = false;
@@ -787,11 +557,7 @@ function desenharPortalChegada() {
   );
 }
 
-
-// ==========================================
-// TELA INICIAL
-// ==========================================
-
+// Tela inicial
 function desenharTelaInicial() {
   image(
     imgTelaInicial,
@@ -825,11 +591,7 @@ function desenharTelaInicial() {
   }
 }
 
-
-// ==========================================
-// TELA DE INSTRUÇÕES
-// ==========================================
-
+// Tela de instruções
 function desenharTelaInstrucoes() {
   background(0);
 
@@ -919,11 +681,7 @@ function desenharTelaInstrucoes() {
   }
 }
 
-
-// ==========================================
-// DRAW
-// ==========================================
-
+// Draw
 function draw() {
   if (!jogoPronto) {
     background(20, 10, 35);
@@ -955,11 +713,7 @@ function draw() {
   }
 }
 
-
-// ==========================================
-// PORTAL ANIMADO
-// ==========================================
-
+// Portal animado
 function desenharPortal() {
   let portal = mapeamento.portal;
 
@@ -982,11 +736,7 @@ function desenharPortal() {
   );
 }
 
-
-// ==========================================
-// GAME OVER
-// ==========================================
-
+// Game over
 function desenharGameOver() {
   background(10, 5, 25);
 
@@ -1009,11 +759,7 @@ function desenharGameOver() {
   );
 }
 
-
-// ==========================================
-// PONTUAÇÃO
-// ==========================================
-
+// Pontuação
 function desenharPontuacao() {
   fill("#ffffff83");
   noStroke();
@@ -1043,7 +789,6 @@ function desenharPontuacao() {
   );
 }
 
-
 // Tela mostrada enquanto a próxima fase carrega
 function desenharCarregando() {
   background(10, 5, 25);
@@ -1056,7 +801,6 @@ function desenharCarregando() {
   text("Carregando...", width / 2, height / 2);
   pop();
 }
-
 
 // Abertura da fase
 function desenharAbertura() {
@@ -1098,11 +842,7 @@ function fecharAbertura() {
   ultimoMeteoro = millis();
 }
 
-
-// ==========================================
-// MOVIMENTAÇÃO
-// ==========================================
-
+// Movimentação
 function moverEsquerda(lista) {
   for (let elemento of lista) {
     elemento.x -= velocidadeCenario;
@@ -1151,11 +891,7 @@ function moverMonstrosDireita() {
   }
 }
 
-
-// ==========================================
-// SENTIMONSTROS
-// ==========================================
-
+// Sentimonstros
 function desenharMonstros() {
   if (faseAtual !== fases.fase2) {
     return;
@@ -1165,7 +901,6 @@ function desenharMonstros() {
     monstro.desenhar();
   }
 }
-
 
 function verificarColisaoMonstros() {
   if (
@@ -1204,11 +939,7 @@ function verificarColisaoMonstros() {
   }
 }
 
-
-// ==========================================
-// COLISÃO COM ESPINHOS
-// ==========================================
-
+// Colisão com espinhos
 function verificarColisaoEspinhos() {
   if (
     faseAtual !== fases.fase2 ||
@@ -1343,9 +1074,6 @@ function desenharJogo() {
 
   desenharPontuacao();
 
-  // ATUALIZA A LENTIDÃO DAS POÇAS
-  atualizarLentidaoPocao();
-
   // ANIMAÇÃO DA PERSONAGEM SAINDO DO PORTAL
 
   if (animacaoSaidaAtiva) {
@@ -1368,7 +1096,6 @@ function desenharJogo() {
 
     moverDireita(plataformas);
     moverDireita(itens);
-    moverDireita(pocoesAkumatizadas);
 
     moverEspinhosDireita();
 
@@ -1390,7 +1117,6 @@ function desenharJogo() {
 
     moverEsquerda(plataformas);
     moverEsquerda(itens);
-    moverEsquerda(pocoesAkumatizadas);
 
     moverEspinhosEsquerda();
 
@@ -1408,6 +1134,7 @@ function desenharJogo() {
     personagem.parar();
   }
 
+  // Aplica gravidade somente depois da animação.
   if (!animacaoSaidaAtiva) {
     personagem.aplicarGravidade();
   }
@@ -1465,7 +1192,6 @@ function desenharJogo() {
         if (keyIsDown(RIGHT_ARROW)) {
           moverDireita(plataformas);
           moverDireita(itens);
-          moverDireita(pocoesAkumatizadas);
 
           moverEspinhosDireita();
 
@@ -1482,7 +1208,6 @@ function desenharJogo() {
         } else if (keyIsDown(LEFT_ARROW)) {
           moverEsquerda(plataformas);
           moverEsquerda(itens);
-          moverEsquerda(pocoesAkumatizadas);
 
           moverEspinhosEsquerda();
 
@@ -1514,17 +1239,11 @@ function desenharJogo() {
     }
   }
 
-  // DESENHA OS POMBOS
-  atualizarEDesenharPombos();
-
   // DESENHA PLATAFORMAS
 
   for (let plataforma of plataformas) {
     plataforma.desenhar();
   }
-
-  // DESENHA AS POÇAS SOBRE AS PLATAFORMAS
-  desenharPocoesAkumatizadas();
 
   // DESENHA ITENS
 
@@ -1739,8 +1458,7 @@ function atualizarMeteoros() {
 }
 
 
-// DESENHA OS METEOROS
-
+// Desenha os meteoros
 function desenharMeteoros() {
   for (let meteoro of meteoros) {
     image(
@@ -1754,8 +1472,7 @@ function desenharMeteoros() {
 }
 
 
-// DESENHA AS VIDAS
-
+// Desenha as vidas
 function desenharVidas() {
   for (let i = 0; i < vidas; i++) {
     image(
@@ -1799,15 +1516,6 @@ async function reiniciarJogo() {
   vidas = 5;
   toques = 0;
   meteoros = [];
-
-  // LIMPA OS POMBOS AO REINICIAR
-  pombos = [];
-  ultimoPombo = 0;
-
-  // LIMPA AS POÇAS E RESTAURA A VELOCIDADE
-  pocoesAkumatizadas = [];
-  personagemNaPocao = false;
-  velocidadeCenario = velocidadeCenarioNormal;
 
   portalChegadaAtivo = false;
   portalChegadaFrame = 0;
