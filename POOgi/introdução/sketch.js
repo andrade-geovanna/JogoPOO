@@ -106,6 +106,13 @@ let velocidadeSaidaPersonagem = 3.5;
 // MAPEAMENTO DOS SPRITES
 // ==========================================
 
+// Abertura da fase
+let aberturaAtiva = false;
+let imgAbertura = null;
+let duracaoAbertura = 0;
+let inicioAbertura = 0;
+
+// Mapeamento dos quadros do portal
 let mapeamento = {
   portal: {
     frames: [
@@ -318,7 +325,7 @@ async function carregarFase(fase) {
   }
 
   if (fase === fases.fase3) {
-    if (fase.vidas.ativo && fase.rajadas.ativo) {
+    if (fase.vidas?.ativo && fase.rajadas?.ativo) {
       vidas = fase.vidas.quantidade;
       toques = 0;
       meteoros = [];
@@ -406,6 +413,7 @@ async function carregarFase(fase) {
   console.log("Portal de saída X:", xPortalSaida);
   console.log("Portal de saída Y:", yPortalSaida);
 
+  // Carrega os itens
   for (let i of fase.itens) {
     itens.push(
       new Item(
@@ -470,6 +478,26 @@ async function carregarFase(fase) {
 
     this.vy += faseAtual.personagem.gravidade;
   };
+
+  // Animações da personagem
+  let cfgPersonagem = fase.personagem;
+
+  if (cfgPersonagem.animacoes) {
+    let imgSprite = await loadImage(cfgPersonagem.sprite);
+    personagem.configurarAnimacoes(cfgPersonagem, imgSprite);
+  } else {
+    personagem.configurarAnimacoes(null, null);
+  }
+
+  // Abertura da fase
+  if (fase.abertura) {
+    imgAbertura = await loadImage(fase.abertura.imagem);
+    duracaoAbertura = fase.abertura.duracao || 4000;
+    inicioAbertura = millis();
+    aberturaAtiva = true;
+  } else {
+    aberturaAtiva = false;
+  }
 }
 
 
@@ -732,6 +760,8 @@ function desenharTelaInicial() {
 // ==========================================
 
 function desenharTelaInstrucoes() {
+  background(0);
+
   image(
     imgTelaInicial,
     0,
@@ -940,6 +970,61 @@ function desenharPontuacao() {
     95,
     80
   );
+}
+
+
+// Tela mostrada enquanto a próxima fase carrega
+function desenharCarregando() {
+  background(10, 5, 25);
+
+  push();
+  fill("white");
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textSize(30);
+  text("Carregando...", width / 2, height / 2);
+  pop();
+}
+
+
+// Abertura da fase
+function desenharAbertura() {
+  background(0);
+
+  let tempo = millis() - inicioAbertura;
+  let duracaoEntrada = 600;
+
+  let progresso = constrain(tempo / duracaoEntrada, 0, 1);
+  let escala = 1 - pow(1 - progresso, 3);
+
+  if (escala > 0) {
+    push();
+    translate(width / 2, height / 2);
+    scale(escala);
+    imageMode(CENTER);
+    image(imgAbertura, 0, 0, width, height);
+    pop();
+  }
+
+  if (tempo > 2000) {
+    push();
+    fill(255);
+    noStroke();
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text("Pressione qualquer tecla para continuar", width / 2, height - 25);
+    pop();
+  }
+
+  if (tempo >= duracaoAbertura) {
+    fecharAbertura();
+  }
+}
+
+
+function fecharAbertura() {
+  aberturaAtiva = false;
+  ultimoMeteoro = millis();
 }
 
 
@@ -1167,6 +1252,16 @@ function verificarColisaoPortal() {
 // ==========================================
 
 function desenharJogo() {
+  if (carregandoFase) {
+    desenharCarregando();
+    return;
+  }
+
+  if (aberturaAtiva) {
+    desenharAbertura();
+    return;
+  }
+
   background(220);
 
   image(
@@ -1339,7 +1434,7 @@ function desenharJogo() {
   if (
     !animacaoSaidaAtiva &&
     faseAtual === fases.fase3 &&
-    faseAtual.rajadas.ativo
+    faseAtual.rajadas?.ativo
   ) {
     atualizarMeteoros();
 
@@ -1400,7 +1495,7 @@ function desenharJogo() {
 
   if (
     faseAtual === fases.fase3 &&
-    faseAtual.rajadas.ativo
+    faseAtual.rajadas?.ativo
   ) {
     desenharMeteoros();
   }
@@ -1442,6 +1537,15 @@ function keyPressed() {
     return;
   }
 
+  // Durante a abertura, a tecla só serve para fechá-la
+  if (aberturaAtiva) {
+    if (millis() - inicioAbertura > 800) {
+      fecharAbertura();
+    }
+
+    return;
+  }
+
   if (
     !telaInicial &&
     !telaInstrucoes &&
@@ -1453,6 +1557,10 @@ function keyPressed() {
       key === " "
     ) {
       personagem.pular();
+    }
+
+    if (key === " ") {
+      personagem.atacar();
     }
   }
 }
@@ -1645,6 +1753,7 @@ async function reiniciarJogo() {
 
   executando = true;
   carregandoFase = false;
+  aberturaAtiva = false;
 
   telaInicial = true;
   telaInstrucoes = false;
