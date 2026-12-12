@@ -19,6 +19,14 @@ let pocoesAkumatizadas = [];
 let velocidadeCenarioNormal = 5;
 let personagemNaPocao = false;
 
+// TRANSIÇÃO ENTRE FASES (escurece ao entrar no portal e clareia ao sair)
+// estados: "nenhuma", "escurecendo", "carregando" ou "clareando"
+let transicao = "nenhuma";
+let quadroTransicao = 0;
+let framesEscurecer = 30;
+let framesClarear = 40;
+let proximaFaseTransicao = null;
+
 let imgTelaInicial;
 let imgTelaInstrucoes;
 
@@ -110,24 +118,6 @@ let aberturaAtiva = false;
 let imgAbertura = null;
 let duracaoAbertura = 0;
 let inicioAbertura = 0;
-
-// ==========================================
-// BATALHA FINAL
-// ==========================================
-
-// Vira true quando a Ladybella pisa no asteroide, no fim da fase 3
-let batalhaFinal = false;
-
-// true enquanto a imagem de transição aparece
-let emTransicao = false;
-
-let imgTransicao = null;
-let duracaoTransicao = 0;
-let tempoCrescimentoTransicao = 1000;
-let inicioTransicao = 0;
-
-// Lógica da luta e vilão (classe BatalhaFinal)
-let batalha = null;
 
 // Mapeamento dos quadros do portal
 let mapeamento = {
@@ -335,12 +325,7 @@ console.log("IDLE:", imgIdle.width, imgIdle.height);
 async function carregarFase(fase) {
   faseAtual = fase;
 
-  // Zera o estado da batalha final
-  batalhaFinal = false;
-  emTransicao = false;
-  batalha = null;
-
-  if (fase === fases.fase1 || fase === fases.fase2) {
+  if (fase === fases.fase2) {
     vidas = 5;
 
     tempoUltimaColisaoEspinho =
@@ -423,17 +408,6 @@ async function carregarFase(fase) {
   }
 
   for (let p of fase.plataformas) {
-    // Plataforma especial da batalha final (tem imagem própria no JSON)
-    if (p.batalha) {
-      let imgAsteroide = await carregarImagem(p.imagem);
-
-      plataformas.push(
-        criarPlataformaBatalha(p, imgAsteroide)
-      );
-
-      continue;
-    }
-
     plataformas.push(
       new Plataforma(
         p.x,
@@ -459,7 +433,7 @@ async function carregarFase(fase) {
     yPortalSaida =
       ultimaPlataforma.y -
       alturaPortal +
-      90;
+      70;
   }
 
   console.log("Portal de saída X:", xPortalSaida);
@@ -479,36 +453,34 @@ async function carregarFase(fase) {
   }
 
   for (let o of fase.obstaculos) {
-  let imagem = await carregarImagem(o.imagem);
-  
-  let obstaculo = new Obstaculos(
-    o.x,
-    o.y,
-    o.largura,
-    o.altura,
-    imagem
-  );
+    let imagem = await carregarImagem(
+      o.imagem
+    );
 
-  obstaculo.colisoes = o.colisoes || null;
-  obstaculos.push(obstaculo);
-}
-
-  if (fase.espinhos) {
-  for (let e of fase.espinhos) {
-    let imagem = e.imagem
-      ? await carregarImagem(e.imagem) : imgEspinhos;
-
-    espinhos.push(
+    obstaculos.push(
       new Obstaculos(
-        e.x,
-        e.y,
-        e.largura,
-        e.altura,
+        o.x,
+        o.y,
+        o.largura,
+        o.altura,
         imagem
       )
     );
   }
-}
+
+  if (fase.espinhos) {
+    for (let e of fase.espinhos) {
+      espinhos.push(
+        new Obstaculos(
+          e.x,
+          e.y,
+          e.largura,
+          e.altura,
+          imgEspinhos
+        )
+      );
+    }
+  }
 
   if (fase.monstros && fase === fases.fase2) {
     for (let m of fase.monstros) {
@@ -538,19 +510,6 @@ async function carregarFase(fase) {
 
   // Mantém os mesmos sprites da Lady Bella em todas as fases
   personagem.configurarAnimacoes(animacoesPersonagem);
-
-  // Imagem da transição para a batalha (só nas fases que têm "transicao" no JSON)
-  if (fase.transicao) {
-    imgTransicao = await carregarImagem(fase.transicao.imagem);
-    duracaoTransicao = fase.transicao.duracao || 3500;
-    tempoCrescimentoTransicao = fase.transicao.tempoCrescimento || 1000;
-  }
-
-  // Batalha final: vilão e lógica da luta (só nas fases que têm "batalha" no JSON)
-  if (fase.batalha) {
-    let imgVilao = await carregarImagem(fase.batalha.vilao.sprite);
-    batalha = new BatalhaFinal(fase.batalha, imgVilao);
-  }
 
   // Abertura da fase
   if (fase.abertura) {
@@ -704,7 +663,7 @@ function iniciarPortalChegada() {
     xPortalChegada = primeiraPlataforma.x + 12.5;
 
     yPortalChegada =
-      primeiraPlataforma.y - alturaPortalChegada + 30;
+      primeiraPlataforma.y - alturaPortalChegada + 40;
 
   } else {
     xPortalChegada = 0;
@@ -1054,128 +1013,6 @@ function fecharAbertura() {
   ultimoMeteoro = millis();
 }
 
-
-// ==========================================
-// BATALHA FINAL: PLATAFORMA, TRANSIÇÃO E ARENA
-// ==========================================
-
-// Cria o asteroide da batalha.
-// A colisão usa a superfície (superficieY do JSON) e a imagem é
-// desenhada a partir do topo dela (y do JSON).
-function criarPlataformaBatalha(p, imagem) {
-  let superficie = p.superficieY ?? p.y;
-
-  return {
-    x: p.x,
-    y: superficie,
-    largura: p.largura,
-    altura: p.y + p.altura - superficie,
-    batalha: true,
-
-    desenhar() {
-      image(imagem, this.x, p.y, this.largura, p.altura);
-    }
-  };
-}
-
-
-// Chamada quando a personagem pisa no asteroide
-function iniciarTransicaoBatalha() {
-  if (batalhaFinal) {
-    return;
-  }
-
-  batalhaFinal = true;
-  emTransicao = true;
-  inicioTransicao = millis();
-
-  // Fica só o asteroide no jogo
-  let asteroide = plataformas.find(p => p.batalha);
-  plataformas = [asteroide];
-
-  // Os meteoros param de aparecer e os que estavam na tela somem
-  meteoros = [];
-  toques = 0;
-
-  personagem.parar();
-}
-
-
-// Durante a transição, a tela mostra só a imagem
-function desenharTransicao() {
-  background(10, 5, 25);
-
-  let tempo = millis() - inicioTransicao;
-
-  let progresso = constrain(tempo / tempoCrescimentoTransicao, 0, 1);
-  let escala = 1 - pow(1 - progresso, 3);
-
-  if (escala > 0) {
-    push();
-    translate(width / 2, height / 2);
-    scale(escala);
-    imageMode(CENTER);
-    image(imgTransicao, 0, 0, width, height);
-    pop();
-  }
-
-  if (tempo >= duracaoTransicao) {
-    iniciarArenaBatalha();
-  }
-}
-
-
-// Fim da transição: prepara a arena (por enquanto sem o vilão)
-function iniciarArenaBatalha() {
-  emTransicao = false;
-
-  // O asteroide fica fixo e cobre a tela inteira
-  let asteroide = plataformas[0];
-  asteroide.x = 0;
-
-  // Ladybella no lado esquerdo, em cima do asteroide
-  personagem.x = 100;
-  personagem.y = asteroide.y - personagem.altura;
-  personagem.vy = 0;
-  personagem.noChao = true;
-  personagem.ultimoChao = millis();
-  personagem.parar();
-
-  // O vilão aparece na arena
-  if (batalha) {
-    batalha.iniciar();
-  }
-}
-
-
-// Na arena o cenário fica parado e as setas movem a personagem pela tela
-function moverNaArena() {
-  if (keyIsDown(LEFT_ARROW)) {
-    personagem.olharParaEsquerda();
-    personagem.correr();
-    personagem.x -= velocidadeCenario;
-
-  } else if (keyIsDown(RIGHT_ARROW)) {
-    personagem.olharParaDireita();
-    personagem.correr();
-    personagem.x += velocidadeCenario;
-
-  } else {
-    personagem.parar();
-  }
-
-  personagem.x = constrain(
-    personagem.x,
-    0,
-    width - personagem.largura
-  );
-}
-
-
-// ==========================================
-// MOVIMENTAÇÃO
-// ==========================================
-
 // Movimentação
 function moverEsquerda(lista) {
   for (let elemento of lista) {
@@ -1276,8 +1113,7 @@ function verificarColisaoMonstros() {
 // Colisão com espinhos
 function verificarColisaoEspinhos() {
   if (
-    (faseAtual !== fases.fase1 &&
-     faseAtual !== fases.fase2) ||
+    faseAtual !== fases.fase2 ||
     animacaoSaidaAtiva
   ) {
     return;
@@ -1317,7 +1153,11 @@ function verificarColisaoEspinhos() {
 // ==========================================
 
 function verificarColisaoPortal() {
-  if (carregandoFase || animacaoSaidaAtiva) {
+  if (
+    carregandoFase ||
+    animacaoSaidaAtiva ||
+    transicao !== "nenhuma"
+  ) {
     return;
   }
 
@@ -1340,47 +1180,117 @@ function verificarColisaoPortal() {
     personagem.y + personagem.altura > yPortalSaida;
 
   if (colidiu) {
-    carregandoFase = true;
-
-    carregarFase(proximaFase)
-      .then(() => {
-        personagem.largura =
-          proximaFase.personagem.largura;
-
-        personagem.altura =
-          proximaFase.personagem.altura;
-
-        personagem.x =
-          proximaFase.personagem.xInicial;
-
-        personagem.y =
-          proximaFase.personagem.yInicial;
-
-        personagem.vx = 0;
-        personagem.vy = 0;
-        personagem.noChao = false;
-
-        iniciarPortalChegada();
-
-        personagem.olharParaDireita();
-        personagem.correr();
-
-        xFinalChegada =
-          xPortalChegada + larguraPortalChegada;
-
-        animacaoSaidaAtiva = true;
-
-        carregandoFase = false;
-      })
-      .catch(erro => {
-        console.error(
-          "Erro ao carregar próxima fase:",
-          erro
-        );
-
-        carregandoFase = false;
-      });
+    // Começa a escurecer a tela.
+    // A troca de fase acontece quando a tela ficar toda preta.
+    proximaFaseTransicao = proximaFase;
+    transicao = "escurecendo";
+    quadroTransicao = 0;
   }
+}
+
+
+// Carrega a próxima fase (chamada quando a tela já está preta)
+function trocarDeFase() {
+  let proximaFase = proximaFaseTransicao;
+
+  carregandoFase = true;
+
+  carregarFase(proximaFase)
+    .then(() => {
+      personagem.largura =
+        proximaFase.personagem.largura;
+
+      personagem.altura =
+        proximaFase.personagem.altura;
+
+      personagem.x =
+        proximaFase.personagem.xInicial;
+
+      personagem.y =
+        proximaFase.personagem.yInicial;
+
+      personagem.vx = 0;
+      personagem.vy = 0;
+      personagem.noChao = false;
+
+      iniciarPortalChegada();
+
+      personagem.olharParaDireita();
+      personagem.correr();
+
+      xFinalChegada =
+        xPortalChegada + larguraPortalChegada;
+
+      animacaoSaidaAtiva = true;
+
+      carregandoFase = false;
+
+      // Começa a clarear a tela.
+      // Se a fase tem uma abertura própria, ela já aparece do preto.
+      if (aberturaAtiva) {
+        transicao = "nenhuma";
+
+      } else {
+        transicao = "clareando";
+        quadroTransicao = 0;
+      }
+    })
+    .catch(erro => {
+      console.error(
+        "Erro ao carregar próxima fase:",
+        erro
+      );
+
+      carregandoFase = false;
+      transicao = "nenhuma";
+    });
+}
+
+
+// Tela escurecendo (antes de trocar de fase)
+function desenharTransicao() {
+  if (transicao === "escurecendo") {
+    // Não limpa a tela: cada quadro escurece um pouco a imagem anterior
+    push();
+    noStroke();
+    fill(0, 30);
+    rect(0, 0, width, height);
+    pop();
+
+    quadroTransicao++;
+
+    if (quadroTransicao >= framesEscurecer) {
+      transicao = "carregando";
+      background(0);
+      trocarDeFase();
+    }
+
+  } else if (transicao === "carregando") {
+    background(0);
+  }
+}
+
+
+// Tela clareando (depois de entrar na nova fase)
+function desenharClareando() {
+  if (transicao !== "clareando") {
+    return;
+  }
+
+  quadroTransicao++;
+
+  let alfa = 255 * (1 - quadroTransicao / framesClarear);
+
+  if (alfa <= 0) {
+    transicao = "nenhuma";
+    return;
+  }
+
+  push();
+  noStroke();
+  fill(0, alfa);
+  rect(0, 0, width, height);
+  pop();
 }
 
 
@@ -1389,6 +1299,15 @@ function verificarColisaoPortal() {
 // ==========================================
 
 function desenharJogo() {
+  // Transição: tela escurecendo ou preta enquanto a fase carrega
+  if (
+    transicao === "escurecendo" ||
+    transicao === "carregando"
+  ) {
+    desenharTransicao();
+    return;
+  }
+
   if (carregandoFase) {
     desenharCarregando();
     return;
@@ -1396,12 +1315,6 @@ function desenharJogo() {
 
   if (aberturaAtiva) {
     desenharAbertura();
-    return;
-  }
-
-  // Transição para a batalha: só a imagem aparece, o jogo fica parado
-  if (emTransicao) {
-    desenharTransicao();
     return;
   }
 
@@ -1432,14 +1345,9 @@ function desenharJogo() {
     }
   }
 
-  // MOVIMENTAÇÃO NA ARENA DA BATALHA FINAL
-
-  if (batalhaFinal) {
-    moverNaArena();
-
   // MOVIMENTAÇÃO PARA ESQUERDA
 
-  } else if (!animacaoSaidaAtiva && keyIsDown(LEFT_ARROW)) {
+  if (!animacaoSaidaAtiva && keyIsDown(LEFT_ARROW)) {
     personagem.olharParaEsquerda();
     personagem.correr();
 
@@ -1510,17 +1418,15 @@ function desenharJogo() {
   }
 
   // COLISÃO COM PLATAFORMAS
+
   if (!animacaoSaidaAtiva) {
     for (let plataforma of plataformas) {
-      let colisao = personagem.checarColisao(plataforma);
+      let colisao =
+        personagem.checarColisao(plataforma);
 
       if (colisao == 1) {
         personagem.pisarNoChao(plataforma);
 
-        // Pisou no asteroide: começa a batalha final
-        if (plataforma.batalha && !batalhaFinal) {
-          iniciarTransicaoBatalha();
-        }
       } else if (colisao == 2) {
         personagem.baterCabeca(plataforma);
       }
@@ -1528,61 +1434,11 @@ function desenharJogo() {
   }
 
   // COLISÃO COM OBSTÁCULOS
+
   if (!animacaoSaidaAtiva) {
     for (let obstaculo of obstaculos) {
-      
-      // COLISÕES PERSONALIZADAS
-      if (obstaculo.colisoes) {
-
-        let bloqueouMovimento = false;
-
-        for (let c of obstaculo.colisoes) {
-
-          let area = {
-            x: obstaculo.x + c.x,
-            y: obstaculo.y + c.y,
-            largura: c.largura,
-            altura: c.altura
-          };
-
-          let colisao = personagem.checarColisao(area, 65);
-
-          if (colisao == 1) {
-            personagem.pisarNoChao(area);
-
-          } else if (colisao == 2) {
-            personagem.baterCabeca(area);
-
-          } else if (colisao == 5 && !bloqueouMovimento) {
-
-            if (keyIsDown(RIGHT_ARROW)) {
-              moverDireita(plataformas);
-              moverDireita(itens);
-              moverEspinhosDireita();
-              moverObstaculosDireita();
-              moverMonstrosDireita();
-
-              xPortalSaida += velocidadeCenario;
-              bloqueouMovimento = true;
-
-            } else if (keyIsDown(LEFT_ARROW)) {
-              moverEsquerda(plataformas);
-              moverEsquerda(itens);
-              moverEspinhosEsquerda();
-              moverObstaculosEsquerda();
-              moverMonstrosEsquerda();
-
-              xPortalSaida -= velocidadeCenario;
-              bloqueouMovimento = true;
-            }
-          }
-        }
-
-        continue;
-      }
-
-      // COLISÃO NORMAL DOS OBSTÁCULOS
-      let colisao = personagem.checarColisao(obstaculo, 35);
+      let colisao =
+        personagem.checarColisao(obstaculo, 15);
 
       if (colisao == 1) {
         personagem.pisarNoChao(obstaculo);
@@ -1630,11 +1486,10 @@ function desenharJogo() {
     }
   }
 
-  // METEOROS - FASE 3 (param quando a batalha final começa)
+  // METEOROS - FASE 3
 
   if (
     !animacaoSaidaAtiva &&
-    !batalhaFinal &&
     faseAtual === fases.fase3 &&
     faseAtual.rajadas?.ativo
   ) {
@@ -1696,11 +1551,10 @@ function desenharJogo() {
   // METEOROS E VIDAS
 
   if (
-  faseAtual === fases.fase1 ||
-  faseAtual === fases.fase2 ||
-  faseAtual === fases.fase3
+    faseAtual === fases.fase3 &&
+    faseAtual.rajadas?.ativo
   ) {
-  desenharVidas();
+    desenharMeteoros();
   }
 
   if (
@@ -1724,19 +1578,18 @@ function desenharJogo() {
 
   desenharPortalChegada();
 
-  // VILÃO DA BATALHA FINAL
-
-  if (batalhaFinal && batalha) {
-    batalha.atualizar();
-    batalha.desenhar();
-  }
-
   // PERSONAGEM
 
   personagem.desenhar();
+
+  // TRANSIÇÃO: tela clareando por cima de tudo
+  desenharClareando();
 }
 
+
+// ==========================================
 // TECLADO
+// ==========================================
 
 function keyPressed() {
   if (!executando && key === "Enter") {
@@ -1757,26 +1610,17 @@ function keyPressed() {
     !telaInicial &&
     !telaInstrucoes &&
     executando &&
-    !animacaoSaidaAtiva &&
-    !emTransicao
+    !animacaoSaidaAtiva
   ) {
-    if (key === "ArrowUp") {
+    if (
+      key === "ArrowUp" ||
+      key === " "
+    ) {
       personagem.pular();
     }
 
-    // Espaço: ataca nas fases com animações (fase 3).
-    // Nas outras fases continua sendo pulo.
     if (key === " ") {
-      if (personagem.animacoes) {
-        personagem.atacar();
-      } else {
-        personagem.pular();
-      }
-    }
-
-    // Teste da batalha: T = vilão ataca, H = vilão leva dano (tirar depois)
-    if (batalhaFinal && batalha) {
-      batalha.testarTecla(key);
+      personagem.atacar();
     }
   }
 }
@@ -1911,6 +1755,7 @@ function desenharVidas() {
   }
 }
 
+
 // ==========================================
 // REINICIAR JOGO
 // ==========================================
@@ -1949,9 +1794,6 @@ async function reiniciarJogo() {
   animacaoSaidaAtiva = false;
   xFinalChegada = 0;
 
-  batalhaFinal = false;
-  emTransicao = false;
-
   tempoUltimaColisaoEspinho =
     millis() - intervaloInvulnerabilidade;
 
@@ -1961,6 +1803,10 @@ async function reiniciarJogo() {
   executando = true;
   carregandoFase = false;
   aberturaAtiva = false;
+
+  transicao = "nenhuma";
+  quadroTransicao = 0;
+  proximaFaseTransicao = null;
 
   telaInicial = true;
   telaInstrucoes = false;
