@@ -245,9 +245,9 @@
       "tipo": "senhorPombo",
       "imagem": "assets/senhor pombo.png",
       "x": 4400,
-      "y": 320,
-      "largura": 300,
-      "altura": 200
+      "y": 300,
+      "largura": 350,
+      "altura": 250
     },
     {
       "tipo": "lixeira",

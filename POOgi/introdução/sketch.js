@@ -47,6 +47,13 @@ let imgCenario;
 let imgPlataforma;
 let imgAkuma;
 let imgLadybug;
+
+// SPRITES DA LADY BELLA
+let imgRun;
+let imgJump;
+let imgIdle;
+let animacoesPersonagem;
+
 let imgSentimonstro;
 let imgEspinhos;
 
@@ -69,10 +76,7 @@ let yPortal = 250;
 let xPortalSaida = 9500;
 let yPortalSaida = 250;
 
-// ==========================================
-// PORTAL DE CHEGADA
-// ==========================================
-
+// Portal de chegada
 let portalChegadaAtivo = false;
 let portalChegadaFrame = 0;
 let portalChegadaTempo = 0;
@@ -160,10 +164,62 @@ let mapeamento = {
 };
 
 
+// MAPEAMENTO DOS SPRITES DA LADY BELLA
+// Cada imagem possui 8 frames: 4 colunas e 2 linhas.
+// Cada frame mede 384 x 512 pixels.
+let mapeamentoPersonagem = {
+  correndo: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  },
+
+  pulando: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  },
+
+  parada: {
+    frames: [
+      { x: 0, y: 0 },
+      { x: 384, y: 0 },
+      { x: 768, y: 0 },
+      { x: 1152, y: 0 },
+      { x: 0, y: 512 },
+      { x: 384, y: 512 },
+      { x: 768, y: 512 },
+      { x: 1152, y: 512 }
+    ],
+    frameWidth: 384,
+    frameHeight: 512
+  }
+};
+
+
 // ==========================================
 // CARREGAMENTO DE IMAGENS E JSON
 // ==========================================
 
+// Carregamento de imagens de json
 function carregarImagem(caminho) {
   return new Promise((resolve, reject) => {
     loadImage(
@@ -184,32 +240,18 @@ function carregarJSON(caminho) {
   });
 }
 
-
-// ==========================================
-// SETUP
-// ==========================================
-
+// Setup
 async function setup() {
   createCanvas(800, 600);
-
   background(0);
 
   try {
-    imgTelaInicial = await carregarImagem(
-      "assets/tela-inicial.png"
-    );
+    imgTelaInicial = await carregarImagem("assets/tela-inicial.png");
+    imgTelaInstrucoes = await carregarImagem("assets/tela-instrucoes.png");
 
-    imgTelaInstrucoes = await carregarImagem(
-      "assets/tela-instrucoes.png"
-    );
+    imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
-    imgMeteoro = await carregarImagem(
-      "assets/obstaculo.png"
-    );
-
-    imgVida = await carregarImagem(
-      "assets/jo.png"
-    );
+    imgVida = await carregarImagem("assets/jo.png");
 
     fases = {
       fase1: await carregarJSON("assets/fase1.json"),
@@ -217,21 +259,38 @@ async function setup() {
       fase3: await carregarJSON("assets/fase3.json")
     };
 
-    imgPortal = await carregarImagem(
-      "assets/portal.png"
-    );
+    imgPortal = await carregarImagem("assets/portal.png");
+    imgPortalFechando = await carregarImagem("assets/portalfechando.png");
 
-    imgPortalFechando = await carregarImagem(
-      "assets/portalfechando.png"
-    );
+    imgAkuma = await carregarImagem("assets/akuma.png");
+    imgSentimonstro = await carregarImagem("assets/sentimonstro_asa.png");
 
-    imgAkuma = await carregarImagem(
-      "assets/akuma.png"
-    );
+    imgLadybug = await carregarImagem("assets/ladyParada.png");
 
-    imgLadybug = await carregarImagem(
-      "assets/ladyParada.png"
-    );
+    // CARREGA OS TRÊS SPRITES DA LADY BELLA
+    imgRun = await carregarImagem("assets/Run.png");
+    imgJump = await carregarImagem("assets/Jump.png");
+    imgIdle = await carregarImagem("assets/Idle.png");
+
+    console.log("RUN:", imgRun.width, imgRun.height);
+console.log("JUMP:", imgJump.width, imgJump.height);
+console.log("IDLE:", imgIdle.width, imgIdle.height);
+
+    // CRIA AS ANIMAÇÕES DA PERSONAGEM
+    animacoesPersonagem = {
+      correndo: new Animacao(
+        mapeamentoPersonagem.correndo,
+        imgRun
+      ),
+      pulando: new Animacao(
+        mapeamentoPersonagem.pulando,
+        imgJump
+      ),
+      parada: new Animacao(
+        mapeamentoPersonagem.parada,
+        imgIdle
+      )
+    };
 
     imgSentimonstro = await carregarImagem(
       "assets/sentimonstro_asa.png"
@@ -240,6 +299,7 @@ async function setup() {
     imgEspinhos = await carregarImagem(
       "assets/espinhos2.png"
     );
+    imgEspinhos = await carregarImagem("assets/espinhos2.png");
 
     let configPersonagem = fases.fase1.personagem;
 
@@ -248,7 +308,7 @@ async function setup() {
       configPersonagem.yInicial,
       configPersonagem.largura,
       configPersonagem.altura,
-      imgLadybug
+      animacoesPersonagem
     );
 
     await carregarFase(fases.fase1);
@@ -260,11 +320,7 @@ async function setup() {
   }
 }
 
-
-// ==========================================
-// CARREGAMENTO DAS FASES
-// ==========================================
-
+// Carregamento das fases
 async function carregarFase(fase) {
   faseAtual = fase;
 
@@ -438,15 +494,8 @@ async function carregarFase(fase) {
     this.vy += faseAtual.personagem.gravidade;
   };
 
-  // Animações da personagem
-  let cfgPersonagem = fase.personagem;
-
-  if (cfgPersonagem.animacoes) {
-    let imgSprite = await loadImage(cfgPersonagem.sprite);
-    personagem.configurarAnimacoes(cfgPersonagem, imgSprite);
-  } else {
-    personagem.configurarAnimacoes(null, null);
-  }
+  // Mantém os mesmos sprites da Lady Bella em todas as fases
+  personagem.configurarAnimacoes(animacoesPersonagem);
 
   // Imagem da transição para a batalha (só nas fases que têm "transicao" no JSON)
   if (fase.transicao) {
@@ -472,11 +521,7 @@ async function carregarFase(fase) {
   }
 }
 
-
-// ==========================================
-// PORTAL DE CHEGADA
-// ==========================================
-
+// Portal de chegada
 function iniciarPortalChegada() {
   if (faseAtual === fases.fase1) {
     portalChegadaAtivo = false;
@@ -559,11 +604,7 @@ function desenharPortalChegada() {
   );
 }
 
-
-// ==========================================
-// TELA INICIAL
-// ==========================================
-
+// Tela inicial
 function desenharTelaInicial() {
   image(
     imgTelaInicial,
@@ -597,11 +638,7 @@ function desenharTelaInicial() {
   }
 }
 
-
-// ==========================================
-// TELA DE INSTRUÇÕES
-// ==========================================
-
+// Tela de instruções
 function desenharTelaInstrucoes() {
   background(0);
 
@@ -691,11 +728,7 @@ function desenharTelaInstrucoes() {
   }
 }
 
-
-// ==========================================
-// DRAW
-// ==========================================
-
+// Draw
 function draw() {
   if (!jogoPronto) {
     background(20, 10, 35);
@@ -727,11 +760,7 @@ function draw() {
   }
 }
 
-
-// ==========================================
-// PORTAL ANIMADO
-// ==========================================
-
+// Portal animado
 function desenharPortal() {
   let portal = mapeamento.portal;
 
@@ -754,11 +783,7 @@ function desenharPortal() {
   );
 }
 
-
-// ==========================================
-// GAME OVER
-// ==========================================
-
+// Game over
 function desenharGameOver() {
   background(10, 5, 25);
 
@@ -781,11 +806,7 @@ function desenharGameOver() {
   );
 }
 
-
-// ==========================================
-// PONTUAÇÃO
-// ==========================================
-
+// Pontuação
 function desenharPontuacao() {
   fill("#ffffff83");
   noStroke();
@@ -815,7 +836,6 @@ function desenharPontuacao() {
   );
 }
 
-
 // Tela mostrada enquanto a próxima fase carrega
 function desenharCarregando() {
   background(10, 5, 25);
@@ -828,7 +848,6 @@ function desenharCarregando() {
   text("Carregando...", width / 2, height / 2);
   pop();
 }
-
 
 // Abertura da fase
 function desenharAbertura() {
@@ -992,6 +1011,7 @@ function moverNaArena() {
 // MOVIMENTAÇÃO
 // ==========================================
 
+// Movimentação
 function moverEsquerda(lista) {
   for (let elemento of lista) {
     elemento.x -= velocidadeCenario;
@@ -1040,11 +1060,7 @@ function moverMonstrosDireita() {
   }
 }
 
-
-// ==========================================
-// SENTIMONSTROS
-// ==========================================
-
+// Sentimonstros
 function desenharMonstros() {
   if (faseAtual !== fases.fase2) {
     return;
@@ -1054,7 +1070,6 @@ function desenharMonstros() {
     monstro.desenhar();
   }
 }
-
 
 function verificarColisaoMonstros() {
   if (
@@ -1093,11 +1108,7 @@ function verificarColisaoMonstros() {
   }
 }
 
-
-// ==========================================
-// COLISÃO COM ESPINHOS
-// ==========================================
-
+// Colisão com espinhos
 function verificarColisaoEspinhos() {
   if (
     faseAtual !== fases.fase2 ||
