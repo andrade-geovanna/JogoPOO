@@ -1,3 +1,4 @@
+
 class Personagem {
   constructor(x, y, largura, altura, animacoes) {
     this.x = x;
@@ -22,8 +23,11 @@ class Personagem {
     this.animacoes = animacoes;
     this.animacaoAtual = null;
 
+    // Nova animação de ataque
+    this.animacaoAtaque = null;
     this.atacando = false;
     this.inicioAtaque = 0;
+    this.duracaoAtaque = 1000;
 
     this.correndo = false;
     this.inicioMovimento = 0;
@@ -79,11 +83,8 @@ class Personagem {
       this.noChao || millis() - this.ultimoChao <= 100;
 
     if (noChaoRecente) {
-      // Está no chão: zera a contagem
       this.pulosFeitos = 0;
-
     } else if (this.pulosFeitos === 0) {
-      // Caiu de uma plataforma sem pular: já conta como 1 pulo usado
       this.pulosFeitos = 1;
     }
 
@@ -93,7 +94,6 @@ class Personagem {
 
     this.vy = this.forcaPulo;
     this.noChao = false;
-
     this.ultimoChao = -1000;
 
     this.pulosFeitos++;
@@ -104,9 +104,21 @@ class Personagem {
     this.animacaoAtual = null;
   }
 
+  configurarAtaque(animacao) {
+    this.animacaoAtaque = animacao;
+    this.animacaoAtaque.intervalo = 125;
+    this.duracaoAtaque = 8 * 125;
+  }
+
   atacar() {
-    // Mantido para não interferir no funcionamento
-    // do comando de ataque já existente no jogo.
+    if (!this.animacaoAtaque || this.atacando) {
+      return;
+    }
+
+    this.atacando = true;
+    this.inicioAtaque = millis();
+
+    this.animacaoAtaque.reiniciar();
   }
 
   escolherAnimacao() {
@@ -114,8 +126,8 @@ class Personagem {
       return null;
     }
 
-    // Só considera "no ar" se ficou mais de 100 ms sem tocar o chão
-    let noAr = !this.noChao && millis() - this.ultimoChao > 100;
+    let noAr =
+      !this.noChao && millis() - this.ultimoChao > 100;
 
     if (noAr) {
       return this.animacoes.pulando;
@@ -129,13 +141,32 @@ class Personagem {
   }
 
   desenhar() {
+    // Enquanto estiver atacando, desenha o sprite exclusivo
+    if (this.atacando && this.animacaoAtaque) {
+      this.animacaoAtaque.avancarFrame();
+
+      this.animacaoAtaque.desenhar(
+        this.x,
+        this.y,
+        this.largura,
+        this.altura,
+        this.olhandoDireita
+      );
+
+      if (millis() - this.inicioAtaque >= this.duracaoAtaque) {
+        this.atacando = false;
+        this.animacaoAtual = null;
+      }
+
+      return;
+    }
+
     let animacao = this.escolherAnimacao();
 
     if (!animacao) {
       return;
     }
 
-    // Reinicia a animação quando muda de movimento.
     if (this.animacaoAtual !== animacao) {
       this.animacaoAtual = animacao;
       this.animacaoAtual.reiniciar();
@@ -186,10 +217,8 @@ class Personagem {
 
       if (minOverlap === overlapTop && this.vy > 0) {
         resultado = 1;
-
       } else if (minOverlap === overlapBottom && this.vy < 0) {
         resultado = 2;
-
       } else {
         resultado = 5;
       }
