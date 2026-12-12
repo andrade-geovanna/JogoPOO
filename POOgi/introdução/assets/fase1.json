@@ -115,36 +115,85 @@
   "itens": [
     {
       "tipo": "akuma",
-      "x": 845,
-      "y": 350,
-      "largura": 50,
-      "altura": 50
-    },
-    {
-      "tipo": "akuma",
       "x": 350,
-      "y": 200,
-      "largura": 50,
-      "altura": 50
-    },
-    {
-      "tipo": "akuma",
-      "x": 600,
-      "y": 460,
-      "largura": 50,
-      "altura": 50
-    },
-    {
-      "tipo": "akuma",
-      "x": 900,
       "y": 400,
       "largura": 50,
       "altura": 50
     },
     {
       "tipo": "akuma",
-      "x": 1500,
-      "y": 280,
+      "x": 1310,
+      "y": 120,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 1750,
+      "y": 400,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 2370,
+      "y": 270,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 3150,
+      "y": 400,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 3725,
+      "y": 160,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 4950,
+      "y": 400,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 5975,
+      "y": 60,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 6975,
+      "y": 290,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 7690,
+      "y": 30,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 8475,
+      "y": 290,
+      "largura": 50,
+      "altura": 50
+    },
+    {
+      "tipo": "akuma",
+      "x": 9700,
+      "y": 400,
       "largura": 50,
       "altura": 50
     }
@@ -247,7 +296,21 @@
       "x": 4400,
       "y": 300,
       "largura": 350,
-      "altura": 250
+      "altura": 250,
+      "colisoes": [
+        {
+          "x": 135,
+          "y": 2,
+          "largura": 60,
+          "altura": 150
+        },
+        {
+          "x": 14,
+          "y": 92,
+          "largura": 318,
+          "altura": 62
+        }
+      ]
     },
     {
       "tipo": "lixeira",
