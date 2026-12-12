@@ -144,7 +144,7 @@
     {
       "tipo": "akuma",
       "x": 3150,
-      "y": 400,
+      "y": 260,
       "largura": 50,
       "altura": 50
     },
@@ -193,13 +193,48 @@
     {
       "tipo": "akuma",
       "x": 9700,
-      "y": 400,
+      "y": 260,
       "largura": 50,
       "altura": 50
     }
   ],
 
-  "monstros": [],
+  "monstros": [
+  {
+    "tipo": "pombo",
+    "imagem": "assets/pombos.png",
+    "x": 3000,
+    "y": 400,
+    "largura": 80,
+    "altura": 115,
+    "velocidade": 2,
+    "amplitude": 200,
+    "totalFrames": 4,
+    "colunas": 4,
+    "frameLargura": 512,
+    "frameAltura": 682,
+    "velocidadeAnimacao": 120,
+    "margem": 35,
+    "solido": true
+  },
+  {
+    "tipo": "pombo",
+    "imagem": "assets/pombos.png",
+    "x": 9500,
+    "y": 400,
+    "largura": 80,
+    "altura": 115,
+    "velocidade": 2,
+    "amplitude": 200,
+    "totalFrames": 4,
+    "colunas": 4,
+    "frameLargura": 512,
+    "frameAltura": 682,
+    "velocidadeAnimacao": 120,
+    "margem": 35,
+    "solido": true
+  }
+],
 
   "obstaculos": [
     {
