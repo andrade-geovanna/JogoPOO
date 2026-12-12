@@ -5,6 +5,29 @@
     "largura": 800,
     "altura": 600
   },
+    "pombos": {
+    "imagem": "assets/pombosvoando.png",
+    "intervalo": 8000,
+    "larguraMin": 65,
+    "larguraMax": 100,
+    "alturaMin": 58,
+    "alturaMax": 90,
+    "yMin": 55,
+    "yMax": 430,
+    "velocidadeMin": 2,
+    "velocidadeMax": 4,
+    "animacaoMin": 75,
+    "animacaoMax": 115,
+    "sprite": {
+      "frameWidth": 384,
+      "frameHeight": 341,
+      "frames": [
+        { "x": 0, "y": 0 }, { "x": 384, "y": 0 }, { "x": 768, "y": 0 }, { "x": 1152, "y": 0 },
+        { "x": 0, "y": 341 }, { "x": 384, "y": 341 }, { "x": 768, "y": 341 }, { "x": 1152, "y": 341 },
+        { "x": 0, "y": 682 }, { "x": 384, "y": 682 }, { "x": 768, "y": 682 }, { "x": 1152, "y": 682 }
+      ]
+    }
+  },
 
   "personagem": {
     "xInicial": 400,
@@ -338,36 +361,39 @@
     "altura": 100
   }
 ],
-"pocoes": [
-  {
-    "x": 2200,
-    "y": 490,
-    "largura": 190,
-    "altura": 50
-  },
-  {
-    "x": 3800,
-    "y": 490,
-    "largura": 190,
-    "altura": 50
-  },
-  {
-    "x": 5500,
-    "y": 490,
-    "largura": 350,
-    "altura": 50
-  },
-  {
-    "x": 7900,
-    "y": 490,
-    "largura": 190,
-    "altura": 50
-  },
-  {
-    "x": 9300,
-    "y": 490,
-    "largura": 190,
-    "altura": 50
+  "pocoes": {
+    "imagem": "assets/poçãoakumatizada.png",
+    "fatorLentidao": 0.45,
+    "lista": [
+      {
+        "x": 2200, 
+      "y": 490, 
+      "largura": 190,
+       "altura": 50
+      },
+      {"x": 3800,
+       "y": 490, 
+       "largura": 190, 
+       "altura": 50 
+      },
+      {
+       "x": 5500, 
+       "y": 490, 
+       "largura": 350, 
+       "altura": 50 
+      },
+      { 
+        "x": 7900, 
+        "y": 490, 
+        "largura": 190, 
+        "altura": 50 
+      },
+      { 
+      "x": 9300, 
+      "y": 490, 
+      "largura": 190, 
+      "altura": 50
+     }
+    ]
   }
-]
 }

@@ -16,6 +16,9 @@ class Personagem {
 
     this.forcaPulo = -20;
 
+    this.maxPulos = 2;
+    this.pulosFeitos = 0;
+
     this.animacoes = animacoes;
     this.animacaoAtual = null;
 
@@ -72,7 +75,19 @@ class Personagem {
   }
 
   pular() {
-    if (!this.noChao) {
+    let noChaoRecente =
+      this.noChao || millis() - this.ultimoChao <= 100;
+
+    if (noChaoRecente) {
+      // Está no chão: zera a contagem
+      this.pulosFeitos = 0;
+
+    } else if (this.pulosFeitos === 0) {
+      // Caiu de uma plataforma sem pular: já conta como 1 pulo usado
+      this.pulosFeitos = 1;
+    }
+
+    if (this.pulosFeitos >= this.maxPulos) {
       return;
     }
 
@@ -80,6 +95,8 @@ class Personagem {
     this.noChao = false;
 
     this.ultimoChao = -1000;
+
+    this.pulosFeitos++;
   }
 
   configurarAnimacoes(animacoes) {
