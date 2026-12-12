@@ -96,6 +96,24 @@ let imgAbertura = null;
 let duracaoAbertura = 0;
 let inicioAbertura = 0;
 
+// ==========================================
+// BATALHA FINAL
+// ==========================================
+
+// Vira true quando a Ladybella pisa no asteroide, no fim da fase 3
+let batalhaFinal = false;
+
+// true enquanto a imagem de transição aparece
+let emTransicao = false;
+
+let imgTransicao = null;
+let duracaoTransicao = 0;
+let tempoCrescimentoTransicao = 1000;
+let inicioTransicao = 0;
+
+// Lógica da luta e vilão (classe BatalhaFinal)
+let batalha = null;
+
 // Mapeamento dos quadros do portal
 let mapeamento = {
   portal: {
@@ -250,6 +268,11 @@ async function setup() {
 async function carregarFase(fase) {
   faseAtual = fase;
 
+  // Zera o estado da batalha final
+  batalhaFinal = false;
+  emTransicao = false;
+  batalha = null;
+
   if (fase === fases.fase2) {
     vidas = 5;
 
@@ -307,6 +330,17 @@ async function carregarFase(fase) {
   }
 
   for (let p of fase.plataformas) {
+    // Plataforma especial da batalha final (tem imagem própria no JSON)
+    if (p.batalha) {
+      let imgAsteroide = await carregarImagem(p.imagem);
+
+      plataformas.push(
+        criarPlataformaBatalha(p, imgAsteroide)
+      );
+
+      continue;
+    }
+
     plataformas.push(
       new Plataforma(
         p.x,
@@ -412,6 +446,19 @@ async function carregarFase(fase) {
     personagem.configurarAnimacoes(cfgPersonagem, imgSprite);
   } else {
     personagem.configurarAnimacoes(null, null);
+  }
+
+  // Imagem da transição para a batalha (só nas fases que têm "transicao" no JSON)
+  if (fase.transicao) {
+    imgTransicao = await carregarImagem(fase.transicao.imagem);
+    duracaoTransicao = fase.transicao.duracao || 3500;
+    tempoCrescimentoTransicao = fase.transicao.tempoCrescimento || 1000;
+  }
+
+  // Batalha final: vilão e lógica da luta (só nas fases que têm "batalha" no JSON)
+  if (fase.batalha) {
+    let imgVilao = await carregarImagem(fase.batalha.vilao.sprite);
+    batalha = new BatalhaFinal(fase.batalha, imgVilao);
   }
 
   // Abertura da fase
@@ -825,6 +872,123 @@ function fecharAbertura() {
 
 
 // ==========================================
+// BATALHA FINAL: PLATAFORMA, TRANSIÇÃO E ARENA
+// ==========================================
+
+// Cria o asteroide da batalha.
+// A colisão usa a superfície (superficieY do JSON) e a imagem é
+// desenhada a partir do topo dela (y do JSON).
+function criarPlataformaBatalha(p, imagem) {
+  let superficie = p.superficieY ?? p.y;
+
+  return {
+    x: p.x,
+    y: superficie,
+    largura: p.largura,
+    altura: p.y + p.altura - superficie,
+    batalha: true,
+
+    desenhar() {
+      image(imagem, this.x, p.y, this.largura, p.altura);
+    }
+  };
+}
+
+
+// Chamada quando a personagem pisa no asteroide
+function iniciarTransicaoBatalha() {
+  if (batalhaFinal) {
+    return;
+  }
+
+  batalhaFinal = true;
+  emTransicao = true;
+  inicioTransicao = millis();
+
+  // Fica só o asteroide no jogo
+  let asteroide = plataformas.find(p => p.batalha);
+  plataformas = [asteroide];
+
+  // Os meteoros param de aparecer e os que estavam na tela somem
+  meteoros = [];
+  toques = 0;
+
+  personagem.parar();
+}
+
+
+// Durante a transição, a tela mostra só a imagem
+function desenharTransicao() {
+  background(10, 5, 25);
+
+  let tempo = millis() - inicioTransicao;
+
+  let progresso = constrain(tempo / tempoCrescimentoTransicao, 0, 1);
+  let escala = 1 - pow(1 - progresso, 3);
+
+  if (escala > 0) {
+    push();
+    translate(width / 2, height / 2);
+    scale(escala);
+    imageMode(CENTER);
+    image(imgTransicao, 0, 0, width, height);
+    pop();
+  }
+
+  if (tempo >= duracaoTransicao) {
+    iniciarArenaBatalha();
+  }
+}
+
+
+// Fim da transição: prepara a arena (por enquanto sem o vilão)
+function iniciarArenaBatalha() {
+  emTransicao = false;
+
+  // O asteroide fica fixo e cobre a tela inteira
+  let asteroide = plataformas[0];
+  asteroide.x = 0;
+
+  // Ladybella no lado esquerdo, em cima do asteroide
+  personagem.x = 100;
+  personagem.y = asteroide.y - personagem.altura;
+  personagem.vy = 0;
+  personagem.noChao = true;
+  personagem.ultimoChao = millis();
+  personagem.parar();
+
+  // O vilão aparece na arena
+  if (batalha) {
+    batalha.iniciar();
+  }
+}
+
+
+// Na arena o cenário fica parado e as setas movem a personagem pela tela
+function moverNaArena() {
+  if (keyIsDown(LEFT_ARROW)) {
+    personagem.olharParaEsquerda();
+    personagem.correr();
+    personagem.x -= velocidadeCenario;
+
+  } else if (keyIsDown(RIGHT_ARROW)) {
+    personagem.olharParaDireita();
+    personagem.correr();
+    personagem.x += velocidadeCenario;
+
+  } else {
+    personagem.parar();
+  }
+
+  personagem.x = constrain(
+    personagem.x,
+    0,
+    width - personagem.largura
+  );
+}
+
+
+// ==========================================
 // MOVIMENTAÇÃO
 // ==========================================
 
@@ -1058,6 +1222,12 @@ function desenharJogo() {
     return;
   }
 
+  // Transição para a batalha: só a imagem aparece, o jogo fica parado
+  if (emTransicao) {
+    desenharTransicao();
+    return;
+  }
+
   background(220);
 
   image(
@@ -1082,9 +1252,14 @@ function desenharJogo() {
     }
   }
 
+  // MOVIMENTAÇÃO NA ARENA DA BATALHA FINAL
+
+  if (batalhaFinal) {
+    moverNaArena();
+
   // MOVIMENTAÇÃO PARA ESQUERDA
 
-  if (!animacaoSaidaAtiva && keyIsDown(LEFT_ARROW)) {
+  } else if (!animacaoSaidaAtiva && keyIsDown(LEFT_ARROW)) {
     personagem.olharParaEsquerda();
     personagem.correr();
 
@@ -1162,6 +1337,11 @@ function desenharJogo() {
       if (colisao == 1) {
         personagem.pisarNoChao(plataforma);
 
+        // Pisou no asteroide: começa a batalha final
+        if (plataforma.batalha && !batalhaFinal) {
+          iniciarTransicaoBatalha();
+        }
+
       } else if (colisao == 2) {
         personagem.baterCabeca(plataforma);
       }
@@ -1219,10 +1399,11 @@ function desenharJogo() {
     }
   }
 
-  // METEOROS - FASE 3
+  // METEOROS - FASE 3 (param quando a batalha final começa)
 
   if (
     !animacaoSaidaAtiva &&
+    !batalhaFinal &&
     faseAtual === fases.fase3 &&
     faseAtual.rajadas?.ativo
   ) {
@@ -1305,6 +1486,13 @@ function desenharJogo() {
 
   desenharPortalChegada();
 
+  // VILÃO DA BATALHA FINAL
+
+  if (batalhaFinal && batalha) {
+    batalha.atualizar();
+    batalha.desenhar();
+  }
+
   // PERSONAGEM
 
   personagem.desenhar();
@@ -1334,17 +1522,26 @@ function keyPressed() {
     !telaInicial &&
     !telaInstrucoes &&
     executando &&
-    !animacaoSaidaAtiva
+    !animacaoSaidaAtiva &&
+    !emTransicao
   ) {
-    if (
-      key === "ArrowUp" ||
-      key === " "
-    ) {
+    if (key === "ArrowUp") {
       personagem.pular();
     }
 
+    // Espaço: ataca nas fases com animações (fase 3).
+    // Nas outras fases continua sendo pulo.
     if (key === " ") {
-      personagem.atacar();
+      if (personagem.animacoes) {
+        personagem.atacar();
+      } else {
+        personagem.pular();
+      }
+    }
+
+    // Teste da batalha: T = vilão ataca, H = vilão leva dano (tirar depois)
+    if (batalhaFinal && batalha) {
+      batalha.testarTecla(key);
     }
   }
 }
@@ -1517,6 +1714,9 @@ async function reiniciarJogo() {
 
   animacaoSaidaAtiva = false;
   xFinalChegada = 0;
+
+  batalhaFinal = false;
+  emTransicao = false;
 
   tempoUltimaColisaoEspinho =
     millis() - intervaloInvulnerabilidade;
