@@ -479,20 +479,19 @@ async function carregarFase(fase) {
   }
 
   for (let o of fase.obstaculos) {
-    let imagem = await carregarImagem(
-      o.imagem
-    );
+  let imagem = await carregarImagem(o.imagem);
+  
+  let obstaculo = new Obstaculos(
+    o.x,
+    o.y,
+    o.largura,
+    o.altura,
+    imagem
+  );
 
-    obstaculos.push(
-      new Obstaculos(
-        o.x,
-        o.y,
-        o.largura,
-        o.altura,
-        imagem
-      )
-    );
-  }
+  obstaculo.colisoes = o.colisoes || null;
+  obstaculos.push(obstaculo);
+}
 
   if (fase.espinhos) {
     for (let e of fase.espinhos) {
@@ -1531,8 +1530,60 @@ function desenharJogo() {
 
   if (!animacaoSaidaAtiva) {
     for (let obstaculo of obstaculos) {
-      let colisao =
-        personagem.checarColisao(obstaculo, 15);
+      
+            // COLISÕES PERSONALIZADAS
+      if (obstaculo.colisoes) {
+
+        let bloqueouMovimento = false;
+
+        for (let c of obstaculo.colisoes) {
+
+          let area = {
+            x: obstaculo.x + c.x,
+            y: obstaculo.y + c.y,
+            largura: c.largura,
+            altura: c.altura
+          };
+
+          let colisao = personagem.checarColisao(area, 35);
+
+          if (colisao == 1) {
+            personagem.pisarNoChao(area);
+
+          } else if (colisao == 2) {
+            personagem.baterCabeca(area);
+
+          } else if (colisao == 5 && !bloqueouMovimento) {
+
+            if (keyIsDown(RIGHT_ARROW)) {
+              moverDireita(plataformas);
+              moverDireita(itens);
+              moverEspinhosDireita();
+              moverObstaculosDireita();
+              moverMonstrosDireita();
+
+              xPortalSaida += velocidadeCenario;
+              bloqueouMovimento = true;
+
+            } else if (keyIsDown(LEFT_ARROW)) {
+              moverEsquerda(plataformas);
+              moverEsquerda(itens);
+              moverEspinhosEsquerda();
+              moverObstaculosEsquerda();
+              moverMonstrosEsquerda();
+
+              xPortalSaida -= velocidadeCenario;
+              bloqueouMovimento = true;
+            }
+          }
+        }
+
+        continue;
+      }
+
+      // COLISÃO NORMAL DOS OBSTÁCULOS
+
+      let colisao = personagem.checarColisao(obstaculo, 35);
 
       if (colisao == 1) {
         personagem.pisarNoChao(obstaculo);
@@ -1862,7 +1913,6 @@ function desenharVidas() {
     );
   }
 }
-
 
 // ==========================================
 // REINICIAR JOGO
