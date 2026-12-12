@@ -340,7 +340,7 @@ async function carregarFase(fase) {
   emTransicao = false;
   batalha = null;
 
-  if (fase === fases.fase2) {
+  if (fase === fases.fase1 || fase === fases.fase2) {
     vidas = 5;
 
     tempoUltimaColisaoEspinho =
@@ -494,18 +494,21 @@ async function carregarFase(fase) {
 }
 
   if (fase.espinhos) {
-    for (let e of fase.espinhos) {
-      espinhos.push(
-        new Obstaculos(
-          e.x,
-          e.y,
-          e.largura,
-          e.altura,
-          imgEspinhos
-        )
-      );
-    }
+  for (let e of fase.espinhos) {
+    let imagem = e.imagem
+      ? await carregarImagem(e.imagem) : imgEspinhos;
+
+    espinhos.push(
+      new Obstaculos(
+        e.x,
+        e.y,
+        e.largura,
+        e.altura,
+        imagem
+      )
+    );
   }
+}
 
   if (fase.monstros && fase === fases.fase2) {
     for (let m of fase.monstros) {
@@ -1273,7 +1276,8 @@ function verificarColisaoMonstros() {
 // Colisão com espinhos
 function verificarColisaoEspinhos() {
   if (
-    faseAtual !== fases.fase2 ||
+    (faseAtual !== fases.fase1 &&
+     faseAtual !== fases.fase2) ||
     animacaoSaidaAtiva
   ) {
     return;
@@ -1506,11 +1510,9 @@ function desenharJogo() {
   }
 
   // COLISÃO COM PLATAFORMAS
-
   if (!animacaoSaidaAtiva) {
     for (let plataforma of plataformas) {
-      let colisao =
-        personagem.checarColisao(plataforma);
+      let colisao = personagem.checarColisao(plataforma);
 
       if (colisao == 1) {
         personagem.pisarNoChao(plataforma);
@@ -1519,7 +1521,6 @@ function desenharJogo() {
         if (plataforma.batalha && !batalhaFinal) {
           iniciarTransicaoBatalha();
         }
-
       } else if (colisao == 2) {
         personagem.baterCabeca(plataforma);
       }
@@ -1527,11 +1528,10 @@ function desenharJogo() {
   }
 
   // COLISÃO COM OBSTÁCULOS
-
   if (!animacaoSaidaAtiva) {
     for (let obstaculo of obstaculos) {
       
-            // COLISÕES PERSONALIZADAS
+      // COLISÕES PERSONALIZADAS
       if (obstaculo.colisoes) {
 
         let bloqueouMovimento = false;
@@ -1545,7 +1545,7 @@ function desenharJogo() {
             altura: c.altura
           };
 
-          let colisao = personagem.checarColisao(area, 35);
+          let colisao = personagem.checarColisao(area, 65);
 
           if (colisao == 1) {
             personagem.pisarNoChao(area);
@@ -1582,7 +1582,6 @@ function desenharJogo() {
       }
 
       // COLISÃO NORMAL DOS OBSTÁCULOS
-
       let colisao = personagem.checarColisao(obstaculo, 35);
 
       if (colisao == 1) {
@@ -1697,10 +1696,11 @@ function desenharJogo() {
   // METEOROS E VIDAS
 
   if (
-    faseAtual === fases.fase3 &&
-    faseAtual.rajadas?.ativo
+  faseAtual === fases.fase1 ||
+  faseAtual === fases.fase2 ||
+  faseAtual === fases.fase3
   ) {
-    desenharMeteoros();
+  desenharVidas();
   }
 
   if (
@@ -1736,10 +1736,7 @@ function desenharJogo() {
   personagem.desenhar();
 }
 
-
-// ==========================================
 // TECLADO
-// ==========================================
 
 function keyPressed() {
   if (!executando && key === "Enter") {

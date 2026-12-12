@@ -299,15 +299,15 @@
       "altura": 250,
       "colisoes": [
         {
-          "x": 135,
-          "y": 2,
-          "largura": 60,
-          "altura": 150
+          "x": 95,
+          "y": 15,
+          "largura": 140,
+          "altura": 137
         },
         {
-          "x": 14,
+          "x": 0,
           "y": 92,
-          "largura": 318,
+          "largura": 400,
           "altura": 62
         }
       ]
@@ -334,7 +334,27 @@
       "x": 5800,
       "y": 210,
       "largura": 400,
-      "altura": 300
+      "altura": 300,
+      "colisoes": [
+        {
+          "x": 96,
+          "y": 2,
+          "largura": 57,
+          "altura": 55
+        },
+        {
+          "x": 0,
+          "y": 57,
+          "largura": 278,
+          "altura": 240
+        },
+        {
+          "x": 250,
+          "y": 72,
+          "largura": 200,
+          "altura": 225
+        }
+      ]
     },
     {
       "tipo": "mesaCadeiras",
@@ -343,14 +363,6 @@
       "y": 250,
       "largura": 280,
       "altura": 250
-    },
-    {
-      "tipo": "espinhos",
-      "imagem": "assets/espinhos.png",
-      "x": 6900,
-      "y": 440,
-      "largura": 200,
-      "altura": 100
     },
     {
       "tipo": "caixa",
@@ -449,7 +461,24 @@
       "altura": 100
     },
     {
-      "tipo": "espinhos",
+      "tipo": "hidrante",
+      "imagem": "assets/hidrante.png",
+      "x": 8750,
+      "y": 410,
+      "largura": 65,
+      "altura": 90
+    }
+  ],
+
+  "espinhos": [
+    {
+      "imagem": "assets/espinhos.png",
+      "x": 6900,
+      "y": 440,
+      "largura": 200,
+      "altura": 100
+    },
+    {
       "imagem": "assets/espinhos.png",
       "x": 8400,
       "y": 440,
@@ -457,15 +486,6 @@
       "altura": 100
     },
     {
-      "tipo": "hidrante",
-      "imagem": "assets/hidrante.png",
-      "x": 8750,
-      "y": 410,
-      "largura": 65,
-      "altura": 90
-    },
-    {
-      "tipo": "espinhos",
       "imagem": "assets/espinhos.png",
       "x": 9000,
       "y": 440,
