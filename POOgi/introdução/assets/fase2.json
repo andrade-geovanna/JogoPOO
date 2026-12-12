@@ -293,7 +293,14 @@
       "largura": 140,
       "altura": 170
     },
-   
+    {
+      "tipo": "chamine",
+      "imagem": "assets/chamine.png",
+      "x": 5200,
+      "y": 380,
+      "largura": 140,
+      "altura": 170
+    },
     {
       "tipo": "chamine",
       "imagem": "assets/chamine.png",
