@@ -270,7 +270,6 @@ function carregarJSON(caminho) {
 }
 
 // Setup
-
 async function setup() {
   createCanvas(800, 600);
   background(0);
@@ -281,6 +280,7 @@ async function setup() {
     imgTelaGameOver = await carregarImagem("assets/tela-gameOver.png");
 
     imgMeteoro = await carregarImagem("assets/obstaculo.png");
+
     imgVida = await carregarImagem("assets/jo.png");
 
     fases = {
@@ -294,60 +294,42 @@ async function setup() {
 
     imgAkuma = await carregarImagem("assets/akuma.png");
     imgSentimonstro = await carregarImagem("assets/sentimonstro_asa.png");
-    imgEspinhos = await carregarImagem("assets/espinhos2.png");
 
     imgLadybug = await carregarImagem("assets/ladyParada.png");
 
-    // Sprites normais da Ladybella
+    // CARREGA OS TRÊS SPRITES DA LADY BELLA
     imgRun = await carregarImagem("assets/Run.png");
     imgJump = await carregarImagem("assets/Jump.png");
     imgIdle = await carregarImagem("assets/Idle.png");
 
-    // Novo sprite exclusivo de ataque
-    let imgCausarDano = await carregarImagem("assets/causar_dano.png");
     console.log("RUN:", imgRun.width, imgRun.height);
     console.log("JUMP:", imgJump.width, imgJump.height);
     console.log("IDLE:", imgIdle.width, imgIdle.height);
 
+    // CRIA AS ANIMAÇÕES DA PERSONAGEM
     animacoesPersonagem = {
       correndo: new Animacao(
         mapeamentoPersonagem.correndo,
         imgRun
       ),
-
       pulando: new Animacao(
         mapeamentoPersonagem.pulando,
         imgJump
       ),
-
       parada: new Animacao(
         mapeamentoPersonagem.parada,
         imgIdle
       )
     };
 
-    // Mapeamento do sprite de ataque: 4 colunas e 2 linhas
-    let mapeamentoAtaque = {
-      frames: [
-        { x: 0, y: 0 },
-        { x: 380, y: 0 },
-        { x: 760, y: 0 },
-        { x: 1150, y: 0 },
-        { x: 0, y: 512 },
-        { x: 380, y: 512 },
-        { x: 760, y: 512 },
-        { x: 1150, y: 512 }
-      ],
-      frameWidth: 384,
-      frameHeight: 512
-    };
-
-    let animacaoAtaque = new Animacao(
-      mapeamentoAtaque,
-      imgCausarDano
+    imgSentimonstro = await carregarImagem(
+      "assets/sentimonstro_asa.png"
     );
 
-    animacaoAtaque.intervalo = 125;
+    imgEspinhos = await carregarImagem(
+      "assets/espinhos2.png"
+    );
+    imgEspinhos = await carregarImagem("assets/espinhos2.png");
 
     let configPersonagem = fases.fase1.personagem;
 
@@ -358,8 +340,6 @@ async function setup() {
       configPersonagem.altura,
       animacoesPersonagem
     );
-
-    personagem.configurarAtaque(animacaoAtaque);
 
     await carregarFase(fases.fase1);
 
