@@ -21,16 +21,29 @@ let personagemNaPocao = false;
 
 let imgTelaInicial;
 let imgTelaInstrucoes;
+let imgTelaGameOver;
+let imgNotificacao;
+let imgMensagens;
+let somNotificacao;
+
+let telaNotificacao = false;
+let telaMensagens = false;
+
+let escalaMensagens = 0;
+let fechandoMensagens = false;
+let mensagensExibidas = false;
+
+let fundoMensagens = null;
+let metadeFase2 = 0;
 
 let telaInicial = true;
 let telaInstrucoes = false;
 
-let imgTelaGameOver;
-let escalaGameOver = 0;
-let fundoGameOver = null;
-
 let escalaInstrucoes = 0;
 let fechandoInstrucoes = false;
+let escalaGameOver = 0;
+let fundoGameOver = null;
+let fechandoGameOver = false;
 
 // METEOROS E VIDAS
 let imgMeteoro;
@@ -257,6 +270,11 @@ async function setup() {
     imgTelaInicial = await carregarImagem("assets/tela-inicial.png");
     imgTelaInstrucoes = await carregarImagem("assets/tela-instrucoes.png");
     imgTelaGameOver = await carregarImagem("assets/tela-gameOver.png");
+    imgNotificacao = await carregarImagem("assets/notificacao-herois.png");
+    imgMensagens = await carregarImagem("assets/mensagem-herois.png");
+
+    somNotificacao = new Audio("assets/som-notificacao.wav");
+    somNotificacao.volume = 0.7;
 
     imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
@@ -458,6 +476,10 @@ async function setup() {
       ultimaPlataforma.y -
       alturaPortal +
       90;
+  }
+
+  if (fase === fases.fase2) {
+    metadeFase2 = xPortalSaida / 2;
   }
 
   console.log("Portal de saída X:", xPortalSaida);
@@ -910,6 +932,12 @@ function draw() {
   } else if (telaInstrucoes) {
     desenharTelaInstrucoes();
 
+  } else if (telaNotificacao) {
+    desenharNotificacao();
+
+  } else if (telaMensagens) {
+    desenharMensagens();
+
   } else if (executando) {
     desenharJogo();
 
@@ -943,45 +971,62 @@ function desenharPortal() {
 
 // Game over
 function desenharGameOver() {
-  // Captura o cenário no momento da derrota
   if (fundoGameOver === null) {
     fundoGameOver = get();
   }
 
-  // Mantém o cenário congelado ao fundo
   image(fundoGameOver, 0, 0, width, height);
 
-  // Escurece o cenário
   noStroke();
   fill(0, 0, 0, 130);
   rect(0, 0, width, height);
 
   // Animação de abertura
-  escalaGameOver += 0.035;
+  if (!fechandoGameOver) {
+    escalaGameOver += 0.035;
 
-  if (escalaGameOver > 1) {
-    escalaGameOver = 1;
+    if (escalaGameOver > 1) {
+      escalaGameOver = 1;
+    }
   }
 
-  // Desenha a tela crescendo pelo centro
+  // Animação de fechamento
+  if (fechandoGameOver) {
+    escalaGameOver = max(0, escalaGameOver - 0.035);
+
+    if (escalaGameOver === 0) {
+      cursor(ARROW);
+
+      if (!carregandoFase) {
+        carregandoFase = true;
+
+        reiniciarJogo().then(() => {
+          fechandoGameOver = false;
+        }).catch(erro => {
+          console.error(erro);
+          carregandoFase = false;
+          fechandoGameOver = false;
+        });
+      }
+
+      return;
+    }
+  }
+
   push();
 
   translate(width / 2, height / 2);
   scale(escalaGameOver);
 
   imageMode(CENTER);
-  image(
-    imgTelaGameOver,
-    0,
-    0,
-    800,
-    600
-  );
+  image(imgTelaGameOver, 0, 0, 800, 600);
 
   pop();
-// Efeito do botão Tentar Novamente
+
+  // Efeito do botão
   if (
     escalaGameOver === 1 &&
+    !fechandoGameOver &&
     mouseX > 220 &&
     mouseX < 575 &&
     mouseY > 398 &&
@@ -995,6 +1040,136 @@ function desenharGameOver() {
   } else {
     cursor(ARROW);
   }
+}
+
+// MENSAGEM DOS HÉROIS
+
+// Ativa a notificação
+function verificarMensagens() {
+  if (
+    faseAtual === fases.fase2 &&
+    !mensagensExibidas &&
+    !animacaoSaidaAtiva &&
+    !carregandoFase &&
+    executando &&
+    xPortalSaida <= metadeFase2
+  ) {
+    mensagensExibidas = true;
+    telaNotificacao = true;
+    fundoMensagens = get();
+
+    somNotificacao.currentTime = 0;
+    somNotificacao.play().catch(erro => console.log(erro));
+  }
+}
+
+// Desenha a notificação
+function desenharNotificacao() {
+  image(fundoMensagens, 0, 0, width, height);
+
+  let largura = 420;
+  let altura = largura * imgNotificacao.height / imgNotificacao.width;
+
+  let x = (width - largura) / 2;
+  let y = 20;
+
+  image(imgNotificacao, x, y, largura, altura);
+
+  // Texto abaixo da notificação
+  push();
+
+  textAlign(CENTER, CENTER);
+  textSize(16);
+  fill(255);
+  stroke(0);
+  strokeWeight(3);
+
+  text("Clique para ler as mensagens", width / 2, y + altura + 15);
+
+  pop();
+
+  // Cursor sobre a notificação
+  if (mouseSobreNotificacao()) {
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
+  }
+}
+
+function mouseSobreNotificacao() {
+  let largura = 420;
+  let altura = largura * imgNotificacao.height / imgNotificacao.width;
+
+  let x = (width - largura) / 2;
+  let y = 20;
+
+  return (
+    mouseX > x &&
+    mouseX < x + largura &&
+    mouseY > y &&
+    mouseY < y + altura + 30
+  );
+}
+
+// Desenha a mensagem dos hérois
+function desenharMensagens() {
+  image(fundoMensagens, 0, 0, width, height);
+
+  noStroke();
+  fill(0, 0, 0, 130);
+  rect(0, 0, width, height);
+
+  if (!fechandoMensagens) {
+    escalaMensagens += 0.035;
+
+    if (escalaMensagens > 1) {
+      escalaMensagens = 1;
+    }
+  }
+
+  if (fechandoMensagens) {
+    escalaMensagens = max(0, escalaMensagens - 0.035);
+
+    if (escalaMensagens === 0) {
+      telaMensagens = false;
+      fechandoMensagens = false;
+      fundoMensagens = null;
+      cursor(ARROW);
+      return;
+    }
+  }
+
+  let altura = 580;
+  let largura = altura * imgMensagens.width / imgMensagens.height;
+
+  push();
+
+  translate(width / 2, height / 2);
+  scale(escalaMensagens);
+
+  imageMode(CENTER);
+  image(imgMensagens, 0, 0, largura, altura);
+
+  pop();
+
+  if (
+    escalaMensagens === 1 &&
+    !fechandoMensagens &&
+    mouseSobreMensagens()
+  ) {
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
+  }
+}
+// Identifica o botão "Continuar aventura"
+function mouseSobreMensagens() {
+  return (
+    mouseX > 326 &&
+    mouseX < 535 &&
+    mouseY > 459 &&
+    mouseY < 495
+  );
 }
 
 // Pontuação
@@ -1744,11 +1919,15 @@ function desenharJogo() {
   }
 
   // PERSONAGEM
-  personagem.desenhar();
+    personagem.desenhar();
+    verificarMensagens();
 }
 
 // TECLADO
 function keyPressed() {
+  if (telaNotificacao || telaMensagens) {
+    return;
+  }
   if (!executando && key === "Enter") {
     reiniciarJogo();
     return;
@@ -1792,8 +1971,31 @@ function keyPressed() {
 
 
 // CLIQUES
-
 function mousePressed() {
+  if (telaNotificacao) {
+    if (mouseSobreNotificacao()) {
+      telaNotificacao = false;
+      telaMensagens = true;
+      escalaMensagens = 0;
+      cursor(ARROW);
+    }
+    return;
+  }
+
+  if (telaMensagens) {
+    if (
+      escalaMensagens === 1 &&
+      !fechandoMensagens &&
+      mouseSobreMensagens()
+    ) {
+      fechandoMensagens = true;
+    }
+    return;
+  }
+  if (carregandoFase) {
+    return;
+  }
+
   if (telaInicial) {
     if (
       mouseX > 263 &&
@@ -1818,9 +2020,20 @@ function mousePressed() {
     ) {
       fechandoInstrucoes = true;
     }
+
+  } else if (!executando) {
+    if (
+      escalaGameOver === 1 &&
+      !fechandoGameOver &&
+      mouseX > 220 &&
+      mouseX < 575 &&
+      mouseY > 398 &&
+      mouseY < 487
+    ) {
+      fechandoGameOver = true;
+    }
   }
 }
-
 
 // METEOROS
 function criarMeteoro() {
@@ -1972,4 +2185,11 @@ async function reiniciarJogo() {
 
   escalaInstrucoes = 0;
   fechandoInstrucoes = false;
+
+  telaNotificacao = false;
+  telaMensagens = false;
+  mensagensExibidas = false;
+  escalaMensagens = 0;
+  fechandoMensagens = false;
+  fundoMensagens = null;
 }
