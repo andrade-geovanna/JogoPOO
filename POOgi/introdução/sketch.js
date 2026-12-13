@@ -69,6 +69,8 @@ let imgJump;
 let imgIdle;
 let animacoesPersonagem;
 
+let imgAtaque; 
+
 // Sprites da Lady Bella só para a batalha final (cara mais brava).
 // Os caminhos ficam em "batalha.ladybella" no JSON da fase.
 // Ficam null se as imagens ainda não existirem.
@@ -278,6 +280,7 @@ async function setup() {
     imgTelaInicial = await carregarImagem("assets/tela-inicial.png");
     imgTelaInstrucoes = await carregarImagem("assets/tela-instrucoes.png");
     imgTelaGameOver = await carregarImagem("assets/tela-gameOver.png");
+    imgAtaque = await carregarImagem("assets/causar_dano.png");
 
     imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
@@ -333,13 +336,18 @@ async function setup() {
 
     let configPersonagem = fases.fase1.personagem;
 
-    personagem = new Personagem(
-      configPersonagem.xInicial,
-      configPersonagem.yInicial,
-      configPersonagem.largura,
-      configPersonagem.altura,
-      animacoesPersonagem
-    );
+   personagem = new Personagem(
+  configPersonagem.xInicial,
+  configPersonagem.yInicial,
+  configPersonagem.largura,
+  configPersonagem.altura,
+  animacoesPersonagem
+);
+
+// Configura a animação de ataque depois de criar o personagem
+personagem.configurarAtaque(
+  new Animacao(mapeamentoPersonagem.parada, imgAtaque)
+);
 
     await carregarFase(fases.fase1);
 
@@ -1843,21 +1851,16 @@ function desenharJogo() {
     // Devolve quantos projéteis do vilão acertaram a Ladybella (0 ou 1).
     // Funciona como nos meteoros: cada acerto é um "toque" e
     // "colisoesParaPerderVida" toques tiram uma vida.
-    let acertos = batalha.atualizar(personagem);
+   let acertos = batalha.atualizar(personagem);
 
-    if (acertos > 0) {
-      toques += acertos;
+if (acertos > 0) {
+  vidas -= acertos;
 
-      if (toques >= colisoesParaPerderVida) {
-        vidas--;
-        toques = 0;
-      }
-
-      if (vidas <= 0) {
-        vidas = 0;
-        executando = false;
-      }
-    }
+  if (vidas <= 0) {
+    vidas = 0;
+    executando = false;
+  }
+}
 
     batalhaAcabou = batalha.terminou();
 
@@ -1875,13 +1878,13 @@ function desenharJogo() {
 }
 
 // TECLADO
+
 function keyPressed() {
-  if (!executando && key === "Enter") {
+  if (!executando && (key === "Enter" || keyCode === ENTER)) {
     reiniciarJogo();
     return;
   }
 
-  // Durante a abertura, a tecla só serve para fechá-la
   if (aberturaAtiva) {
     if (millis() - inicioAbertura > 800) {
       fecharAbertura();
@@ -1896,22 +1899,17 @@ function keyPressed() {
     !animacaoSaidaAtiva &&
     !emTransicao
   ) {
-    if (key === "ArrowUp") {
+    // Seta para cima: pular
+    if (key === "ArrowUp" || keyCode === UP_ARROW) {
       personagem.pular();
     }
 
-    // Espaço: ataca nas fases com animações (fase 3).
-    // Nas outras fases continua sendo pulo.
-    if (key === " ") {
-      if (personagem.animacoes) {
-        personagem.atacar();
-      } else {
-        personagem.pular();
-      }
+    // Espaço: atacar
+    if (key === " " || keyCode === 32) {
+      personagem.atacar();
     }
 
-    // Teste da batalha (só funciona com "debug": true no fase3.json):
-    // T = vilão ataca, H = vilão leva dano, K = vilão fica com 1 de vida
+    // Teclas de teste da batalha
     if (batalhaFinal && batalha) {
       batalha.testarTecla(key);
     }
