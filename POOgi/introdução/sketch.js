@@ -159,7 +159,10 @@ let framesClarear = 40;
 let proximaFaseTransicao = null;
 // Resultado final do jogo ("vitoria" quando o vilão é derrotado)
 let resultadoFinal = null;
-let fundoVitoria = null;
+let finalVitoria;
+let imgPurificacao;
+let imgVitoria;
+let imgBorboleta;
 
 // Mapeamento dos quadros do portal
 let mapeamento = {
@@ -302,6 +305,15 @@ async function setup() {
     imgTelaGameOver = await carregarImagem("assets/tela-gameOver.png");
     imgNotificacao = await carregarImagem("assets/notificacao-herois.png");
     imgMensagens = await carregarImagem("assets/mensagem-herois.png");
+    imgPurificacao = await carregarImagem("assets/tela-purificacao.png");
+    imgVitoria = await carregarImagem("assets/tela-vitoria.png");
+    imgBorboleta = await carregarImagem("assets/borboleta-branca.png");
+
+    finalVitoria = new FinalVitoria(
+      imgPurificacao,
+      imgVitoria,
+      imgBorboleta
+    );
 
     somNotificacao = new Audio("assets/som-notificacao.wav");
     somNotificacao.volume = 0.7;
@@ -1229,30 +1241,9 @@ function mouseSobreMensagens() {
   );
 }
 
-// Tela provisória de vitória
+// Encerramento do jogo
 function desenharVitoria() {
-  if (fundoVitoria === null) {
-    fundoVitoria = get();
-  }
-
-  image(fundoVitoria, 0, 0, width, height);
-
-  noStroke();
-  fill(0, 0, 0, 150);
-  rect(0, 0, width, height);
-
-  push();
-  fill(255);
-  textAlign(CENTER, CENTER);
-
-  textSize(65);
-  text("VOCÊ VENCEU!", width / 2, height / 2 - 20);
-
-  textSize(22);
-  text("Pressione ENTER para voltar ao início", width / 2, height / 2 + 50);
-  pop();
-
-  cursor(ARROW);
+  finalVitoria.desenhar();
 }
 
 // Pontuação
@@ -2154,8 +2145,9 @@ if (acertos > 0) {
   desenharClarearFase();
   verificarMensagens();
 
-  // O vilão foi derrotado: tela de vitória
+  // O vilão foi derrotado: inicia a purificação
   if (batalhaAcabou) {
+    finalVitoria.iniciar(pontos);
     resultadoFinal = "vitoria";
     executando = false;
   }
@@ -2163,6 +2155,10 @@ if (acertos > 0) {
 
 // TECLADO
 function keyPressed() {
+  if (!executando && resultadoFinal === "vitoria") {
+    return;
+  }
+
   if (telaNotificacao || telaMensagens) {
     return;
   }
@@ -2254,6 +2250,9 @@ function mousePressed() {
     ) {
       fechandoInstrucoes = true;
     }
+
+} else if (!executando && resultadoFinal === "vitoria") {
+    finalVitoria.clicar();
 
   } else if (!executando) {
     if (
@@ -2371,7 +2370,7 @@ async function reiniciarJogo() {
   fundoGameOver = null;
 
   resultadoFinal = null;
-  fundoVitoria = null;
+  finalVitoria.reiniciar();
 
   personagem.x =
     fases.fase1.personagem.xInicial;
