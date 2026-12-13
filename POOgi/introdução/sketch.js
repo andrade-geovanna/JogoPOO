@@ -1577,18 +1577,52 @@ function verificarColisaoEspinhos() {
   }
 
   for (let espinho of espinhos) {
-    let colidiu =
-      personagem.x < espinho.x + espinho.largura &&
-      personagem.x + personagem.largura > espinho.x &&
-      personagem.y < espinho.y + espinho.altura &&
-      personagem.y + personagem.altura > espinho.y;
+    let colisao = personagem.checarColisao(espinho, 35);
 
+    if (colisao === 0) {
+      continue;
+    }
+
+    // Colisão sólida
+    if (colisao === 1) {
+      personagem.pisarNoChao(espinho);
+
+    } else if (colisao === 2) {
+      personagem.baterCabeca(espinho);
+
+    } else if (colisao === 5) {
+      let centroPersonagem = personagem.x + personagem.largura / 2;
+      let centroEspinho = espinho.x + espinho.largura / 2;
+
+      let deslocamento;
+
+      if (centroPersonagem < centroEspinho) {
+        deslocamento = personagem.x + personagem.largura - 35 - espinho.x;
+      } else {
+        deslocamento = personagem.x + 35 - (espinho.x + espinho.largura);
+      }
+
+      for (let lista of [
+        plataformas,
+        itens,
+        obstaculos,
+        espinhos,
+        monstros,
+        pocoesAkumatizadas
+      ]) {
+        for (let elemento of lista) {
+          elemento.x += deslocamento;
+        }
+      }
+
+      xPortalSaida += deslocamento;
+    }
+
+    // Perda de vida
     if (
-      colidiu &&
       millis() - tempoUltimaColisaoEspinho >= intervaloInvulnerabilidade
     ) {
       vidas--;
-
       tempoUltimaColisaoEspinho = millis();
 
       console.log("Vidas restantes:", vidas);
@@ -1598,8 +1632,6 @@ function verificarColisaoEspinhos() {
         executando = false;
         return;
       }
-
-      break;
     }
   }
 }
@@ -2014,6 +2046,13 @@ function desenharJogo() {
     }
   }
 
+  // COLISÃO COM ESPINHOS
+  verificarColisaoEspinhos();
+
+  if (!executando) {
+    return;
+  }
+
   // DESENHA OS POMBOS
   atualizarEDesenharPombos();
 
@@ -2044,13 +2083,6 @@ function desenharJogo() {
   desenharMonstros();
 
   verificarColisaoMonstros();
-
-  if (!executando) {
-    return;
-  }
-
-  // COLISÃO COM ESPINHOS
-  verificarColisaoEspinhos();
 
   if (!executando) {
     return;
