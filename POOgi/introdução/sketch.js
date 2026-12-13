@@ -82,6 +82,13 @@ let imgJump;
 let imgIdle;
 let animacoesPersonagem;
 
+let imgAtaque; 
+
+// Sprites da Lady Bella só para a batalha final (cara mais brava).
+// Os caminhos ficam em "batalha.ladybella" no JSON da fase.
+// Ficam null se as imagens ainda não existirem.
+let animacoesBatalha = null;
+
 let imgSentimonstro;
 let imgEspinhos;
 
@@ -142,6 +149,10 @@ let inicioTransicao = 0;
 
 // Lógica da luta e vilão (classe BatalhaFinal)
 let batalha = null;
+
+// Resultado final do jogo ("vitoria" quando o vilão é derrotado)
+let resultadoFinal = null;
+let fundoVitoria = null;
 
 // Mapeamento dos quadros do portal
 let mapeamento = {
@@ -251,6 +262,18 @@ function carregarImagem(caminho) {
   });
 }
 
+// Igual ao carregarImagem, mas se o arquivo não existir devolve null
+// em vez de travar o jogo
+function carregarImagemOpcional(caminho) {
+  return new Promise(resolve => {
+    loadImage(
+      caminho,
+      imagem => resolve(imagem),
+      () => resolve(null)
+    );
+  });
+}
+
 function carregarJSON(caminho) {
   return new Promise((resolve, reject) => {
     loadJSON(
@@ -275,6 +298,8 @@ async function setup() {
 
     somNotificacao = new Audio("assets/som-notificacao.wav");
     somNotificacao.volume = 0.7;
+
+    imgAtaque = await carregarImagem("assets/causar_dano.png");
 
     imgMeteoro = await carregarImagem("assets/obstaculo.png");
 
@@ -330,13 +355,18 @@ async function setup() {
 
     let configPersonagem = fases.fase1.personagem;
 
-    personagem = new Personagem(
-      configPersonagem.xInicial,
-      configPersonagem.yInicial,
-      configPersonagem.largura,
-      configPersonagem.altura,
-      animacoesPersonagem
-    );
+   personagem = new Personagem(
+  configPersonagem.xInicial,
+  configPersonagem.yInicial,
+  configPersonagem.largura,
+  configPersonagem.altura,
+  animacoesPersonagem
+);
+
+// Configura a animação de ataque depois de criar o personagem
+personagem.configurarAtaque(
+  new Animacao(mapeamentoPersonagem.parada, imgAtaque)
+);
 
     await carregarFase(fases.fase1);
 
@@ -355,6 +385,7 @@ async function setup() {
     batalhaFinal = false;
     emTransicao = false;
     batalha = null;
+    animacoesBatalha = null;
 
   if (fase === fases.fase1 || fase === fases.fase2) {
     vidas = 5;
@@ -573,6 +604,31 @@ async function setup() {
   if (fase.batalha) {
     let imgVilao = await carregarImagem(fase.batalha.vilao.sprite);
     batalha = new BatalhaFinal(fase.batalha, imgVilao);
+
+    // Sprites da Ladybella só para a batalha (cara mais brava).
+    // Usam a mesma grade dos sprites normais: 4 colunas e 2 linhas,
+    // quadros de 384 x 512. Se algum arquivo não existir, ela usa os normais.
+    if (fase.batalha.ladybella) {
+      let cfg = fase.batalha.ladybella;
+
+      let imgParadaB = await carregarImagemOpcional(cfg.parada);
+      let imgCorrendoB = await carregarImagemOpcional(cfg.correndo);
+      let imgPulandoB = await carregarImagemOpcional(cfg.pulando);
+
+      if (imgParadaB && imgCorrendoB && imgPulandoB) {
+        animacoesBatalha = {
+          correndo: new Animacao(mapeamentoPersonagem.correndo, imgCorrendoB),
+          pulando: new Animacao(mapeamentoPersonagem.pulando, imgPulandoB),
+          parada: new Animacao(mapeamentoPersonagem.parada, imgParadaB)
+        };
+
+      } else {
+        console.warn(
+          "Sprites da Ladybella na batalha não encontrados: " +
+          "ela usa os sprites normais."
+        );
+      }
+    }
   }
 
   // Abertura da fase
@@ -941,6 +997,9 @@ function draw() {
   } else if (executando) {
     desenharJogo();
 
+  } else if (resultadoFinal === "vitoria") {
+    desenharVitoria();
+
   } else {
     desenharGameOver();
   }
@@ -1069,26 +1128,20 @@ function desenharNotificacao() {
 
   let largura = 420;
   let altura = largura * imgNotificacao.height / imgNotificacao.width;
-
   let x = (width - largura) / 2;
   let y = 20;
 
   image(imgNotificacao, x, y, largura, altura);
 
-  // Texto abaixo da notificação
   push();
-
   textAlign(CENTER, CENTER);
   textSize(16);
   fill(255);
   stroke(0);
   strokeWeight(3);
-
   text("Clique para ler as mensagens", width / 2, y + altura + 15);
-
   pop();
 
-  // Cursor sobre a notificação
   if (mouseSobreNotificacao()) {
     cursor(HAND);
   } else {
@@ -1099,7 +1152,6 @@ function desenharNotificacao() {
 function mouseSobreNotificacao() {
   let largura = 420;
   let altura = largura * imgNotificacao.height / imgNotificacao.width;
-
   let x = (width - largura) / 2;
   let y = 20;
 
@@ -1111,7 +1163,7 @@ function mouseSobreNotificacao() {
   );
 }
 
-// Desenha a mensagem dos hérois
+// Desenha as mensagens dos heróis
 function desenharMensagens() {
   image(fundoMensagens, 0, 0, width, height);
 
@@ -1143,13 +1195,10 @@ function desenharMensagens() {
   let largura = altura * imgMensagens.width / imgMensagens.height;
 
   push();
-
   translate(width / 2, height / 2);
   scale(escalaMensagens);
-
   imageMode(CENTER);
   image(imgMensagens, 0, 0, largura, altura);
-
   pop();
 
   if (
@@ -1162,6 +1211,7 @@ function desenharMensagens() {
     cursor(ARROW);
   }
 }
+
 // Identifica o botão "Continuar aventura"
 function mouseSobreMensagens() {
   return (
@@ -1170,6 +1220,32 @@ function mouseSobreMensagens() {
     mouseY > 459 &&
     mouseY < 495
   );
+}
+
+// Tela provisória de vitória
+function desenharVitoria() {
+  if (fundoVitoria === null) {
+    fundoVitoria = get();
+  }
+
+  image(fundoVitoria, 0, 0, width, height);
+
+  noStroke();
+  fill(0, 0, 0, 150);
+  rect(0, 0, width, height);
+
+  push();
+  fill(255);
+  textAlign(CENTER, CENTER);
+
+  textSize(65);
+  text("VOCÊ VENCEU!", width / 2, height / 2 - 20);
+
+  textSize(22);
+  text("Pressione ENTER para voltar ao início", width / 2, height / 2 + 50);
+  pop();
+
+  cursor(ARROW);
 }
 
 // Pontuação
@@ -1322,7 +1398,7 @@ function desenharTransicao() {
 }
 
 
-// Fim da transição: prepara a arena (por enquanto sem o vilão)
+// Fim da transição: prepara a arena e o vilão aparece
 function iniciarArenaBatalha() {
   emTransicao = false;
 
@@ -1337,6 +1413,12 @@ function iniciarArenaBatalha() {
   personagem.noChao = true;
   personagem.ultimoChao = millis();
   personagem.parar();
+
+  // Na batalha a Ladybella usa os sprites com a cara mais brava.
+  // (Quando uma fase nova é carregada, o carregarFase volta aos normais.)
+  if (animacoesBatalha) {
+    personagem.configurarAnimacoes(animacoesBatalha);
+  }
 
   // O vilão aparece na arena
   if (batalha) {
@@ -1884,6 +1966,14 @@ function desenharJogo() {
     return;
   }
 
+  // DESENHA OS METEOROS (fase 3)
+  if (
+    faseAtual === fases.fase3 &&
+    faseAtual.rajadas?.ativo
+  ) {
+    desenharMeteoros();
+  }
+
   // METEOROS E VIDAS
   if (
   faseAtual === fases.fase1 ||
@@ -1913,14 +2003,37 @@ function desenharJogo() {
   desenharPortalChegada();
 
   // VILÃO DA BATALHA FINAL
+  let batalhaAcabou = false;
+
   if (batalhaFinal && batalha) {
-    batalha.atualizar();
-    batalha.desenhar();
+    // Devolve quantos projéteis do vilão acertaram a Ladybella (0 ou 1).
+    // Funciona como nos meteoros: cada acerto é um "toque" e
+    // "colisoesParaPerderVida" toques tiram uma vida.
+   let acertos = batalha.atualizar(personagem);
+
+if (acertos > 0) {
+  vidas -= acertos;
+
+  if (vidas <= 0) {
+    vidas = 0;
+    executando = false;
+  }
+}
+
+    batalhaAcabou = batalha.terminou();
+
+    batalha.desenhar(personagem);
   }
 
   // PERSONAGEM
-    personagem.desenhar();
-    verificarMensagens();
+  personagem.desenhar();
+  verificarMensagens();
+
+  // O vilão foi derrotado: tela de vitória
+  if (batalhaAcabou) {
+    resultadoFinal = "vitoria";
+    executando = false;
+  }
 }
 
 // TECLADO
@@ -1928,12 +2041,12 @@ function keyPressed() {
   if (telaNotificacao || telaMensagens) {
     return;
   }
-  if (!executando && key === "Enter") {
+
+  if (!executando && (key === "Enter" || keyCode === ENTER)) {
     reiniciarJogo();
     return;
   }
 
-  // Durante a abertura, a tecla só serve para fechá-la
   if (aberturaAtiva) {
     if (millis() - inicioAbertura > 800) {
       fecharAbertura();
@@ -1948,21 +2061,17 @@ function keyPressed() {
     !animacaoSaidaAtiva &&
     !emTransicao
   ) {
-    if (key === "ArrowUp") {
+    // Seta para cima: pular
+    if (key === "ArrowUp" || keyCode === UP_ARROW) {
       personagem.pular();
     }
 
-    // Espaço: ataca nas fases com animações (fase 3).
-    // Nas outras fases continua sendo pulo.
-    if (key === " ") {
-      if (personagem.animacoes) {
-        personagem.atacar();
-      } else {
-        personagem.pular();
-      }
+    // Espaço: atacar
+    if (key === " " || keyCode === 32) {
+      personagem.atacar();
     }
 
-    // Teste da batalha: T = vilão ataca, H = vilão leva dano (tirar depois)
+    // Teclas de teste da batalha
     if (batalhaFinal && batalha) {
       batalha.testarTecla(key);
     }
@@ -2135,6 +2244,9 @@ async function reiniciarJogo() {
 
   escalaGameOver = 0;
   fundoGameOver = null;
+
+  resultadoFinal = null;
+  fundoVitoria = null;
 
   personagem.x =
     fases.fase1.personagem.xInicial;

@@ -23,11 +23,16 @@ class Personagem {
     this.animacoes = animacoes;
     this.animacaoAtual = null;
 
-    // Nova animação de ataque
+    // Animação de ataque
     this.animacaoAtaque = null;
     this.atacando = false;
     this.inicioAtaque = 0;
     this.duracaoAtaque = 1000;
+
+    // AJUSTES DO SPRITE DE ATAQUE
+    this.escalaAtaqueX = 1.3;
+    this.escalaAtaqueY = 1.5;
+    this.ajusteY = 0;
 
     this.correndo = false;
     this.inicioMovimento = 0;
@@ -66,10 +71,8 @@ class Personagem {
 
   pisarNoChao(plataforma) {
     this.y = plataforma.y - this.altura;
-
     this.vy = 0;
     this.noChao = true;
-
     this.ultimoChao = millis();
   }
 
@@ -140,48 +143,63 @@ class Personagem {
     return this.animacoes.parada;
   }
 
-  desenhar() {
-    // Enquanto estiver atacando, desenha o sprite exclusivo
-    if (this.atacando && this.animacaoAtaque) {
-      this.animacaoAtaque.avancarFrame();
+  
+desenhar() {
+  // Enquanto estiver atacando, desenha o sprite exclusivo
+  if (this.atacando && this.animacaoAtaque) {
+    this.animacaoAtaque.avancarFrame();
 
-      this.animacaoAtaque.desenhar(
-        this.x,
-        this.y,
-        this.largura,
-        this.altura,
-        this.olhandoDireita
-      );
+    const larguraAtaque =
+      this.largura * this.escalaAtaqueX;
 
-      if (millis() - this.inicioAtaque >= this.duracaoAtaque) {
-        this.atacando = false;
-        this.animacaoAtual = null;
-      }
+    const alturaAtaque =
+      this.altura * this.escalaAtaqueY;
 
-      return;
-    }
+    // Mantém os pés no mesmo nível das animações normais
+    const xAtaque =
+      this.x - (larguraAtaque - this.largura) / 2;
 
-    let animacao = this.escolherAnimacao();
+    const yAtaque =
+      this.y + this.altura - alturaAtaque - this.ajusteY;
 
-    if (!animacao) {
-      return;
-    }
-
-    if (this.animacaoAtual !== animacao) {
-      this.animacaoAtual = animacao;
-      this.animacaoAtual.reiniciar();
-    }
-
-    this.animacaoAtual.avancarFrame();
-
-    this.animacaoAtual.desenhar(
-      this.x,
-      this.y,
-      this.largura,
-      this.altura,
+    this.animacaoAtaque.desenhar(
+      xAtaque,
+      yAtaque,
+      larguraAtaque,
+      alturaAtaque,
       this.olhandoDireita
     );
+
+    if (millis() - this.inicioAtaque >= this.duracaoAtaque) {
+      this.atacando = false;
+      this.animacaoAtual = null;
+    }
+
+    return;
   }
+
+  let animacao = this.escolherAnimacao();
+
+  if (!animacao) {
+    return;
+  }
+
+  if (this.animacaoAtual !== animacao) {
+    this.animacaoAtual = animacao;
+    this.animacaoAtual.reiniciar();
+  }
+
+  this.animacaoAtual.avancarFrame();
+
+  this.animacaoAtual.desenhar(
+    this.x,
+    this.y,
+    this.largura,
+    this.altura,
+    this.olhandoDireita
+  );
+}
+
 
   checarColisao(outro, margem = 0) {
     let resultado = 0;
