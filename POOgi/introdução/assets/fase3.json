@@ -231,7 +231,7 @@
       "altura": 100
     },
     {
-      "x": 3670,
+      "x": 3750,
       "y": 340,
       "largura": 400,
       "altura": 100
@@ -249,13 +249,77 @@
   "itens": [],
   "obstaculos": [],
   "batalha": {
+    "ladybella": {
+      "parada": "assets/idle_b.png",
+      "correndo": "assets/run_b.png",
+      "pulando": "assets/jump_b.png"
+    },
     "vilao": {
       "sprite": "assets/sprite_vilao.png",
       "x": 620,
-      "y": 215,
-      "escala": 0.7,
+      "y": 240,
+      "escala": 0.8,
       "flutuar": 6,
       "recuo": 25,
+      "vida": 10,
+      "debug": false,
+      "teclasTeste": false,
+      "caixa": {
+        "largura": 130,
+        "altura": 250,
+        "yOffset": 10
+      },
+      "barra": {
+        "largura": 170,
+        "altura": 14,
+        "acima": 24
+      },
+      "movimento": {
+        "areaX": [
+          400,
+          690
+        ],
+        "areaY": [
+          215,
+          265
+        ],
+        "velocidade": 1.2,
+        "trocaMin": 1500,
+        "trocaMax": 3500,
+        "distanciaMaxima": 400,
+        "distanciaIdeal": 260,
+        "velocidadeAproximar": 3
+      },
+      "ataque": {
+        "intervaloMin": 2500,
+        "intervaloMax": 4500,
+        "quadroDisparo": 3,
+        "invulnerabilidade": 1000,
+        "projetil": {
+          "recorte": {
+            "x": 840,
+            "y": 436,
+            "w": 138,
+            "h": 100
+          },
+          "saidaX": -150,
+          "saidaY": 101,
+          "velocidade": 9
+        },
+        "empurrao": 45
+      },
+      "ioio": {
+        "inicio": 250,
+        "fim": 750,
+        "alcance": 340,
+        "alturaDe": 0.2,
+        "alturaAte": 0.65,
+        "dano": 1,
+        "invulnerabilidade": 500
+      },
+      "final": {
+        "duracaoDerrota": 1800
+      },
       "animacoes": {
         "levitar": {
           "fps": 6,
