@@ -130,6 +130,14 @@ let inicioTransicao = 0;
 // Lógica da luta e vilão (classe BatalhaFinal)
 let batalha = null;
 
+// TRANSIÇÃO ENTRE FASES (escurece ao entrar no portal e clareia ao sair)
+// estados: "nenhuma", "escurecendo", "carregando" ou "clareando"
+let transicaoFase = "nenhuma";
+let quadroTransicaoFase = 0;
+let framesEscurecer = 30;
+let framesClarear = 40;
+let proximaFaseTransicao = null;
+
 // Mapeamento dos quadros do portal
 let mapeamento = {
   portal: {
@@ -1343,7 +1351,11 @@ function verificarColisaoEspinhos() {
 // COLISÃO COM O PORTAL
 
 function verificarColisaoPortal() {
-  if (carregandoFase || animacaoSaidaAtiva) {
+  if (
+    carregandoFase ||
+    animacaoSaidaAtiva ||
+    transicaoFase !== "nenhuma"
+  ) {
     return;
   }
 
@@ -1366,52 +1378,131 @@ function verificarColisaoPortal() {
     personagem.y + personagem.altura > yPortalSaida;
 
   if (colidiu) {
-    carregandoFase = true;
-
-    carregarFase(proximaFase)
-      .then(() => {
-        personagem.largura =
-          proximaFase.personagem.largura;
-
-        personagem.altura =
-          proximaFase.personagem.altura;
-
-        personagem.x =
-          proximaFase.personagem.xInicial;
-
-        personagem.y =
-          proximaFase.personagem.yInicial;
-
-        personagem.vx = 0;
-        personagem.vy = 0;
-        personagem.noChao = false;
-
-        iniciarPortalChegada();
-
-        personagem.olharParaDireita();
-        personagem.correr();
-
-        xFinalChegada =
-          xPortalChegada + larguraPortalChegada;
-
-        animacaoSaidaAtiva = true;
-
-        carregandoFase = false;
-      })
-      .catch(erro => {
-        console.error(
-          "Erro ao carregar próxima fase:",
-          erro
-        );
-
-        carregandoFase = false;
-      });
+    // Começa a escurecer a tela.
+    // A troca de fase acontece quando a tela ficar toda preta.
+    proximaFaseTransicao = proximaFase;
+    transicaoFase = "escurecendo";
+    quadroTransicaoFase = 0;
   }
+}
+
+
+// Carrega a próxima fase (chamada quando a tela já está preta)
+function trocarDeFase() {
+  let proximaFase = proximaFaseTransicao;
+
+  carregandoFase = true;
+
+  carregarFase(proximaFase)
+    .then(() => {
+      personagem.largura =
+        proximaFase.personagem.largura;
+
+      personagem.altura =
+        proximaFase.personagem.altura;
+
+      personagem.x =
+        proximaFase.personagem.xInicial;
+
+      personagem.y =
+        proximaFase.personagem.yInicial;
+
+      personagem.vx = 0;
+      personagem.vy = 0;
+      personagem.noChao = false;
+
+      iniciarPortalChegada();
+
+      personagem.olharParaDireita();
+      personagem.correr();
+
+      xFinalChegada =
+        xPortalChegada + larguraPortalChegada;
+
+      animacaoSaidaAtiva = true;
+
+      carregandoFase = false;
+
+      // Começa a clarear a tela.
+      // Se a fase tem uma abertura própria, ela já aparece do preto.
+      if (aberturaAtiva) {
+        transicaoFase = "nenhuma";
+
+      } else {
+        transicaoFase = "clareando";
+        quadroTransicaoFase = 0;
+      }
+    })
+    .catch(erro => {
+      console.error(
+        "Erro ao carregar próxima fase:",
+        erro
+      );
+
+      carregandoFase = false;
+      transicaoFase = "nenhuma";
+    });
+}
+
+
+// Tela escurecendo (antes de trocar de fase)
+function desenharEscurecerFase() {
+  if (transicaoFase === "escurecendo") {
+    // Não limpa a tela: cada quadro escurece um pouco a imagem anterior
+    push();
+    noStroke();
+    fill(0, 30);
+    rect(0, 0, width, height);
+    pop();
+
+    quadroTransicaoFase++;
+
+    if (quadroTransicaoFase >= framesEscurecer) {
+      transicaoFase = "carregando";
+      background(0);
+      trocarDeFase();
+    }
+
+  } else if (transicaoFase === "carregando") {
+    background(0);
+  }
+}
+
+
+// Tela clareando (depois de entrar na nova fase)
+function desenharClarearFase() {
+  if (transicaoFase !== "clareando") {
+    return;
+  }
+
+  quadroTransicaoFase++;
+
+  let alfa = 255 * (1 - quadroTransicaoFase / framesClarear);
+
+  if (alfa <= 0) {
+    transicaoFase = "nenhuma";
+    return;
+  }
+
+  push();
+  noStroke();
+  fill(0, alfa);
+  rect(0, 0, width, height);
+  pop();
 }
 
 // DESENHO DO JOGO
 
 function desenharJogo() {
+  // Transição entre fases: tela escurecendo ou preta enquanto a fase carrega
+  if (
+    transicaoFase === "escurecendo" ||
+    transicaoFase === "carregando"
+  ) {
+    desenharEscurecerFase();
+    return;
+  }
+
   if (carregandoFase) {
     desenharCarregando();
     return;
@@ -1745,6 +1836,9 @@ function desenharJogo() {
 
   // PERSONAGEM
   personagem.desenhar();
+
+  // TRANSIÇÃO ENTRE FASES: tela clareando por cima de tudo
+  desenharClarearFase();
 }
 
 // TECLADO
@@ -1956,6 +2050,10 @@ async function reiniciarJogo() {
 
   batalhaFinal = false;
   emTransicao = false;
+
+  transicaoFase = "nenhuma";
+  quadroTransicaoFase = 0;
+  proximaFaseTransicao = null;
 
   tempoUltimaColisaoEspinho =
     millis() - intervaloInvulnerabilidade;
