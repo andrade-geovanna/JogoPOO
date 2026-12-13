@@ -69,6 +69,11 @@ let imgJump;
 let imgIdle;
 let animacoesPersonagem;
 
+// Sprites da Lady Bella só para a batalha final (cara mais brava).
+// Os caminhos ficam em "batalha.ladybella" no JSON da fase.
+// Ficam null se as imagens ainda não existirem.
+let animacoesBatalha = null;
+
 let imgSentimonstro;
 let imgEspinhos;
 
@@ -129,6 +134,10 @@ let inicioTransicao = 0;
 
 // Lógica da luta e vilão (classe BatalhaFinal)
 let batalha = null;
+
+// Resultado final do jogo ("vitoria" quando o vilão é derrotado)
+let resultadoFinal = null;
+let fundoVitoria = null;
 
 // Mapeamento dos quadros do portal
 let mapeamento = {
@@ -234,6 +243,18 @@ function carregarImagem(caminho) {
       caminho,
       imagem => resolve(imagem),
       erro => reject(erro)
+    );
+  });
+}
+
+// Igual ao carregarImagem, mas se o arquivo não existir devolve null
+// em vez de travar o jogo
+function carregarImagemOpcional(caminho) {
+  return new Promise(resolve => {
+    loadImage(
+      caminho,
+      imagem => resolve(imagem),
+      () => resolve(null)
     );
   });
 }
@@ -357,6 +378,7 @@ async function setup() {
     batalhaFinal = false;
     emTransicao = false;
     batalha = null;
+    animacoesBatalha = null;
 
   if (fase === fases.fase1 || fase === fases.fase2) {
     vidas = 5;
@@ -571,6 +593,31 @@ async function setup() {
   if (fase.batalha) {
     let imgVilao = await carregarImagem(fase.batalha.vilao.sprite);
     batalha = new BatalhaFinal(fase.batalha, imgVilao);
+
+    // Sprites da Ladybella só para a batalha (cara mais brava).
+    // Usam a mesma grade dos sprites normais: 4 colunas e 2 linhas,
+    // quadros de 384 x 512. Se algum arquivo não existir, ela usa os normais.
+    if (fase.batalha.ladybella) {
+      let cfg = fase.batalha.ladybella;
+
+      let imgParadaB = await carregarImagemOpcional(cfg.parada);
+      let imgCorrendoB = await carregarImagemOpcional(cfg.correndo);
+      let imgPulandoB = await carregarImagemOpcional(cfg.pulando);
+
+      if (imgParadaB && imgCorrendoB && imgPulandoB) {
+        animacoesBatalha = {
+          correndo: new Animacao(mapeamentoPersonagem.correndo, imgCorrendoB),
+          pulando: new Animacao(mapeamentoPersonagem.pulando, imgPulandoB),
+          parada: new Animacao(mapeamentoPersonagem.parada, imgParadaB)
+        };
+
+      } else {
+        console.warn(
+          "Sprites da Ladybella na batalha não encontrados: " +
+          "ela usa os sprites normais."
+        );
+      }
+    }
   }
 
   // Abertura da fase
@@ -933,6 +980,9 @@ function draw() {
   } else if (executando) {
     desenharJogo();
 
+  } else if (resultadoFinal === "vitoria") {
+    desenharVitoria();
+
   } else {
     desenharGameOver();
   }
@@ -1015,6 +1065,41 @@ function desenharGameOver() {
   } else {
     cursor(ARROW);
   }
+}
+
+// Vitória: aparece quando o vilão é derrotado.
+// Por enquanto é só um aviso simples. A tela final com imagem (feita pela
+// amiga) entra aqui: é só trocar o conteúdo desta função por um
+// image(imgTelaVitoria, ...), como no desenharGameOver.
+function desenharVitoria() {
+  // Captura a arena no momento da vitória
+  if (fundoVitoria === null) {
+    fundoVitoria = get();
+  }
+
+  image(fundoVitoria, 0, 0, width, height);
+
+  // Escurece o cenário
+  noStroke();
+  fill(0, 0, 0, 150);
+  rect(0, 0, width, height);
+
+  push();
+  fill(255);
+  textAlign(CENTER, CENTER);
+
+  textSize(65);
+  text("VOCÊ VENCEU!", width / 2, height / 2 - 20);
+
+  textSize(22);
+  text(
+    "Pressione ENTER para voltar ao início",
+    width / 2,
+    height / 2 + 50
+  );
+  pop();
+
+  cursor(ARROW);
 }
 
 // Pontuação
@@ -1167,7 +1252,7 @@ function desenharTransicao() {
 }
 
 
-// Fim da transição: prepara a arena (por enquanto sem o vilão)
+// Fim da transição: prepara a arena e o vilão aparece
 function iniciarArenaBatalha() {
   emTransicao = false;
 
@@ -1182,6 +1267,12 @@ function iniciarArenaBatalha() {
   personagem.noChao = true;
   personagem.ultimoChao = millis();
   personagem.parar();
+
+  // Na batalha a Ladybella usa os sprites com a cara mais brava.
+  // (Quando uma fase nova é carregada, o carregarFase volta aos normais.)
+  if (animacoesBatalha) {
+    personagem.configurarAnimacoes(animacoesBatalha);
+  }
 
   // O vilão aparece na arena
   if (batalha) {
@@ -1729,6 +1820,14 @@ function desenharJogo() {
     return;
   }
 
+  // DESENHA OS METEOROS (fase 3)
+  if (
+    faseAtual === fases.fase3 &&
+    faseAtual.rajadas?.ativo
+  ) {
+    desenharMeteoros();
+  }
+
   // METEOROS E VIDAS
   if (
   faseAtual === fases.fase1 ||
@@ -1758,13 +1857,41 @@ function desenharJogo() {
   desenharPortalChegada();
 
   // VILÃO DA BATALHA FINAL
+  let batalhaAcabou = false;
+
   if (batalhaFinal && batalha) {
-    batalha.atualizar();
-    batalha.desenhar();
+    // Devolve quantos projéteis do vilão acertaram a Ladybella (0 ou 1).
+    // Funciona como nos meteoros: cada acerto é um "toque" e
+    // "colisoesParaPerderVida" toques tiram uma vida.
+    let acertos = batalha.atualizar(personagem);
+
+    if (acertos > 0) {
+      toques += acertos;
+
+      if (toques >= colisoesParaPerderVida) {
+        vidas--;
+        toques = 0;
+      }
+
+      if (vidas <= 0) {
+        vidas = 0;
+        executando = false;
+      }
+    }
+
+    batalhaAcabou = batalha.terminou();
+
+    batalha.desenhar(personagem);
   }
 
   // PERSONAGEM
   personagem.desenhar();
+
+  // O vilão foi derrotado: tela de vitória
+  if (batalhaAcabou) {
+    resultadoFinal = "vitoria";
+    executando = false;
+  }
 }
 
 // TECLADO
@@ -1803,7 +1930,8 @@ function keyPressed() {
       }
     }
 
-    // Teste da batalha: T = vilão ataca, H = vilão leva dano (tirar depois)
+    // Teste da batalha (só funciona com "debug": true no fase3.json):
+    // T = vilão ataca, H = vilão leva dano, K = vilão fica com 1 de vida
     if (batalhaFinal && batalha) {
       batalha.testarTecla(key);
     }
@@ -1942,6 +2070,9 @@ async function reiniciarJogo() {
 
   escalaGameOver = 0;
   fundoGameOver = null;
+
+  resultadoFinal = null;
+  fundoVitoria = null;
 
   personagem.x =
     fases.fase1.personagem.xInicial;
