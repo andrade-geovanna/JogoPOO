@@ -513,7 +513,7 @@ personagem.configurarAtaque(
     yPortalSaida =
       ultimaPlataforma.y -
       alturaPortal +
-      90;
+      70;
   }
 
   if (fase === fases.fase2) {
