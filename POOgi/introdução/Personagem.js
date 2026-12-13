@@ -30,9 +30,9 @@ class Personagem {
     this.duracaoAtaque = 1000;
 
     // AJUSTES DO SPRITE DE ATAQUE
-    this.escalaAtaqueX = 1.3;
-    this.escalaAtaqueY = 1.5;
-    this.ajusteY = 0;
+      this.escalaAtaqueX = 1.25;
+      this.escalaAtaqueY = 1.25;
+      this.ajusteY = -15;
 
     this.correndo = false;
     this.inicioMovimento = 0;

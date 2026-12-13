@@ -1,4 +1,4 @@
-// Batalha final contra o Hawk Moth.
+// Batalha final contra o Hawk Tônio.
 //
 // - O vilão flutua, se move sozinho e chega mais perto quando a Ladybella
 //   está longe.
@@ -503,7 +503,7 @@ class BatalhaFinal {
     strokeWeight(3);
     textAlign(LEFT, BOTTOM);
     textSize(13);
-    text("HAWK MOTH", x, y - 3);
+    text("HAWK TÔNIO", x, y - 3);
 
     // fundo da barra
     noStroke();
