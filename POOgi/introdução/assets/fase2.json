@@ -261,6 +261,7 @@
   "monstros": [
   {
     "tipo": "sentimonstro",
+    "imagem": "assets/sentimonstro_asa.png",
     "x": 1700,
     "y": 280,
     "largura": 120,
@@ -269,6 +270,7 @@
   
   {
     "tipo": "sentimonstro",
+    "imagem": "assets/sentimonstro_asa.png",
     "x": 7100,
     "y": 280,
     "largura": 120,
@@ -276,6 +278,7 @@
   },
   {
     "tipo": "sentimonstro",
+    "imagem": "assets/sentimonstro_asa.png",
     "x": 10800,
     "y": 280,
     "largura": 120,
@@ -339,30 +342,35 @@
   "espinhos": [
   {
     "x": 1000,
+    "imagem": "assets/espinhos2.png",
     "y": 450,
     "largura": 200,
     "altura": 100
   },
   {
     "x": 2800,
+    "imagem": "assets/espinhos2.png",
     "y": 450,
     "largura": 200,
     "altura": 100
   },
   {
     "x": 4500,
+    "imagem": "assets/espinhos2.png",
     "y": 450,
     "largura": 200,
     "altura": 100
   },
    {
     "x": 6500,
+    "imagem": "assets/espinhos2.png",
     "y": 450,
     "largura": 200,
     "altura": 100
   },
    {
     "x": 8200,
+    "imagem": "assets/espinhos2.png",
     "y": 450,
     "largura": 200,
     "altura": 100

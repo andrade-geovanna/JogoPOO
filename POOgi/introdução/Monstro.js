@@ -1,3 +1,21 @@
+// MONSTRO.JS
+// Tudo que é dos Sentimonstros fica neste arquivo:
+//   - a lista de monstros e a imagem padrão do Sentimonstro
+//   - o controle de colisão (tempo de invulnerabilidade)
+//   - a classe Monstro
+//   - as funções que movem, desenham e checam a colisão dos monstros
+//
+// O carregamento dos monstros a partir do JSON da fase continua no
+// carregarFase() do Sketch.js, junto com o dos outros elementos da fase.
+
+// LISTA E IMAGEM DOS SENTIMONSTROS
+let monstros = [];
+let imgSentimonstro;
+
+// Controle de colisão com Sentimonstros
+let tempoUltimaColisaoMonstro = 0;
+let intervaloInvulnerabilidadeMonstro = 1000;
+
 class Monstro {
   constructor(x, y, largura, altura, imagem, config = {}) {
     this.x = x;
@@ -112,4 +130,77 @@ calcularBloqueio(personagem) {
   return personagem.x + this.margem
     - (this.x + this.largura);
 }
+}
+
+// MOVIMENTAÇÃO DO CENÁRIO (os monstros acompanham o cenário)
+function moverMonstrosEsquerda() {
+  for (let monstro of monstros) {
+    monstro.x -= velocidadeCenario;
+  }
+}
+
+function moverMonstrosDireita() {
+  for (let monstro of monstros) {
+    monstro.x += velocidadeCenario;
+  }
+}
+
+// Sentimonstros
+function desenharMonstros() {
+  for (let monstro of monstros) {
+    monstro.desenhar();
+  }
+}
+
+function verificarColisaoMonstros() {
+  if (
+    (faseAtual !== fases.fase1 &&
+     faseAtual !== fases.fase2) ||
+    animacaoSaidaAtiva
+  ) {
+    return;
+  }
+
+  for (let monstro of monstros) {
+    let colidiu = monstro.verificarColisao(personagem);
+
+    if (colidiu && monstro.solido) {
+      let deslocamento = monstro.calcularBloqueio(personagem);
+
+      for (let lista of [
+        plataformas,
+        itens,
+        obstaculos,
+        espinhos,
+        monstros,
+        pocoesAkumatizadas
+      ]) {
+        for (let elemento of lista) {
+          elemento.x += deslocamento;
+        }
+      }
+
+      xPortalSaida += deslocamento;
+    }
+
+    if (
+      colidiu &&
+      millis() - tempoUltimaColisaoMonstro >=
+      intervaloInvulnerabilidadeMonstro
+    ) {
+      vidas--;
+
+      tempoUltimaColisaoMonstro = millis();
+
+      console.log("Vidas restantes:", vidas);
+
+      if (vidas <= 0) {
+        vidas = 0;
+        executando = false;
+        return;
+      }
+
+      break;
+    }
+  }
 }
