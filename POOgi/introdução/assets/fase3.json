@@ -291,8 +291,8 @@
         "velocidadeAproximar": 3
       },
       "ataque": {
-        "intervaloMin": 2500,
-        "intervaloMax": 4500,
+        "intervaloMin": 3000,
+        "intervaloMax": 3000,
         "quadroDisparo": 3,
         "invulnerabilidade": 1000,
         "projetil": {
