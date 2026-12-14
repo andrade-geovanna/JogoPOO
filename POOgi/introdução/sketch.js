@@ -26,6 +26,23 @@ let imgNotificacao;
 let imgMensagens;
 let somNotificacao;
 
+// MÚSICA DE FUNDO (toca no jogo todo, menos na batalha final)
+let musicaFundo;
+let musicaBatalha;
+let volumeMusica = 0.4;
+let volumeMusicaBatalha = 0.4;
+
+// Troca suave: a música de fundo vai baixando e a da batalha vai subindo
+let trocandoMusica = false;
+let inicioTrocaMusica = 0;
+let duracaoTrocaMusica = 2000;
+
+// Fim da batalha: a música da batalha vai baixando até parar
+let sumindoMusicaBatalha = false;
+let inicioSumirMusica = 0;
+let volumeInicialSumir = 0;
+let duracaoSumirMusica = 3000;
+
 let telaNotificacao = false;
 let telaMensagens = false;
 
@@ -321,6 +338,16 @@ async function setup() {
 
     somNotificacao = new Audio("assets/som-notificacao.wav");
     somNotificacao.volume = 0.7;
+
+    // Música de fundo: quando termina, recomeça sozinha (loop)
+    musicaFundo = new Audio("assets/audio_whatsapp.mp3");
+    musicaFundo.loop = true;
+    musicaFundo.volume = volumeMusica;
+
+    // Música da batalha final: começa baixinho e sobe quando a luta começa
+    musicaBatalha = new Audio("assets/audio_whatsapp_2.mp3");
+    musicaBatalha.loop = true;
+    musicaBatalha.volume = 0;
 
     imgAtaque = await carregarImagem("assets/causar_dano.png");
 
@@ -863,6 +890,121 @@ function desenharPortalChegada() {
   );
 }
 
+// MÚSICA DE FUNDO
+
+// Começa a tocar (se já estiver tocando, não faz nada).
+// Quando a música termina, ela recomeça sozinha por causa do loop.
+function tocarMusica() {
+  if (!musicaFundo) {
+    return;
+  }
+
+  musicaFundo.volume = volumeMusica;
+
+  if (musicaFundo.paused) {
+    musicaFundo.play().catch(erro =>
+      console.log("O navegador bloqueou a música:", erro)
+    );
+  }
+}
+
+// Para a música e volta para o começo
+function pararMusica() {
+  if (musicaFundo) {
+    musicaFundo.pause();
+    musicaFundo.currentTime = 0;
+  }
+}
+
+// Começa a troca: a música da batalha entra baixinho e vai subindo,
+// enquanto a de fundo vai baixando (por isso não começa do nada)
+function iniciarMusicaBatalha() {
+  if (!musicaBatalha) {
+    return;
+  }
+
+  musicaBatalha.currentTime = 0;
+  musicaBatalha.volume = 0;
+
+  musicaBatalha.play().catch(erro =>
+    console.log("O navegador bloqueou a música da batalha:", erro)
+  );
+
+  trocandoMusica = true;
+  inicioTrocaMusica = millis();
+}
+
+// Ajusta os volumes a cada quadro enquanto a troca acontece
+function atualizarTrocaMusica() {
+  if (!trocandoMusica) {
+    return;
+  }
+
+  let progresso = constrain(
+    (millis() - inicioTrocaMusica) / duracaoTrocaMusica,
+    0,
+    1
+  );
+
+  musicaFundo.volume = volumeMusica * (1 - progresso);
+  musicaBatalha.volume = volumeMusicaBatalha * progresso;
+
+  // Fim da troca: a música de fundo já está no silêncio, então para
+  if (progresso >= 1) {
+    pararMusica();
+    trocandoMusica = false;
+  }
+}
+
+// Para a música da batalha e volta para o começo
+function pararMusicaBatalha() {
+  trocandoMusica = false;
+  sumindoMusicaBatalha = false;
+
+  if (musicaBatalha) {
+    musicaBatalha.pause();
+    musicaBatalha.currentTime = 0;
+  }
+}
+
+// Quando a batalha acaba (vitória ou derrota), a música vai baixando até parar
+function atualizarFimMusicaBatalha() {
+  if (!musicaBatalha) {
+    return;
+  }
+
+  // Começa a baixar assim que a batalha termina
+  if (
+    !executando &&
+    batalhaFinal &&
+    !sumindoMusicaBatalha &&
+    !musicaBatalha.paused
+  ) {
+    sumindoMusicaBatalha = true;
+    inicioSumirMusica = millis();
+    volumeInicialSumir = musicaBatalha.volume;
+  }
+
+  if (!sumindoMusicaBatalha) {
+    return;
+  }
+
+  let progresso = constrain(
+    (millis() - inicioSumirMusica) / duracaoSumirMusica,
+    0,
+    1
+  );
+
+  musicaBatalha.volume = volumeInicialSumir * (1 - progresso);
+
+  // Chegou no silêncio: para de vez
+  if (progresso >= 1) {
+    musicaBatalha.pause();
+    musicaBatalha.currentTime = 0;
+    sumindoMusicaBatalha = false;
+  }
+}
+
 // Tela inicial
 function desenharTelaInicial() {
   image(
@@ -959,6 +1101,11 @@ function draw() {
     return;
   }
 
+  // Troca suave entre a música de fundo e a da batalha
+  atualizarTrocaMusica();
+
+  // Fim da batalha: a música da batalha vai baixando até parar
+  atualizarFimMusicaBatalha();
   if (cronometroIniciado && executando) {
     let tempoPassado = floor((millis() - tempoInicio) / 1000);
     let restante = tempoLimite - tempoPassado;
@@ -1362,6 +1509,9 @@ function iniciarTransicaoBatalha() {
   batalhaFinal = true;
   emTransicao = true;
   inicioTransicao = millis();
+
+  // Começa a trocar a música: a de fundo vai baixando e a da batalha vai subindo
+  iniciarMusicaBatalha();
 
   // Fica só o asteroide no jogo
   let asteroide = plataformas.find(p => p.batalha);
@@ -2239,6 +2389,9 @@ function mousePressed() {
       telaInstrucoes = true;
       escalaInstrucoes = 0;
       fechandoInstrucoes = false;
+
+      // O navegador só deixa tocar som depois de um clique do jogador
+      tocarMusica();
     }
 
   } else if (telaInstrucoes) {
@@ -2437,4 +2590,8 @@ async function reiniciarJogo() {
   escalaMensagens = 0;
   fechandoMensagens = false;
   fundoMensagens = null;
+
+  // Para a música da batalha e volta a tocar a de fundo
+  pararMusicaBatalha();
+  tocarMusica();
 }
