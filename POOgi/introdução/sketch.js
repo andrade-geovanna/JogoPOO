@@ -176,7 +176,14 @@ let framesClarear = 40;
 let proximaFaseTransicao = null;
 // Resultado final do jogo ("vitoria" quando o vilão é derrotado)
 let resultadoFinal = null;
-let fundoVitoria = null;
+let finalVitoria;
+let imgPurificacao;
+let imgVitoria;
+let imgBorboleta;
+
+let tempoInicio = 0;
+let tempoLimite = 180;
+let cronometroIniciado = false;
 
 // Mapeamento dos quadros do portal
 let mapeamento = {
@@ -319,6 +326,15 @@ async function setup() {
     imgTelaGameOver = await carregarImagem("assets/tela-gameOver.png");
     imgNotificacao = await carregarImagem("assets/notificacao-herois.png");
     imgMensagens = await carregarImagem("assets/mensagem-herois.png");
+    imgPurificacao = await carregarImagem("assets/tela-purificacao.png");
+    imgVitoria = await carregarImagem("assets/tela-vitoria.png");
+    imgBorboleta = await carregarImagem("assets/borboleta-branca.png");
+
+    finalVitoria = new FinalVitoria(
+      imgPurificacao,
+      imgVitoria,
+      imgBorboleta
+    );
 
     somNotificacao = new Audio("assets/som-notificacao.wav");
     somNotificacao.volume = 0.7;
@@ -1027,64 +1043,34 @@ function desenharTelaInicial() {
 function desenharTelaInstrucoes() {
   background(0);
 
-  image(
-    imgTelaInicial,
-    0,
-    0,
-    800,
-    600
-  );
+  image(imgTelaInicial, 0, 0, 800, 600);
 
   noStroke();
   fill(0, 0, 0, 130);
-
-  rect(
-    0,
-    0,
-    800,
-    600
-  );
-
-  if (!fechandoInstrucoes) {
-    escalaInstrucoes += 0.035;
-
-    if (escalaInstrucoes > 1) {
-      escalaInstrucoes = 1;
-    }
-  }
+  rect(0, 0, 800, 600);
 
   if (fechandoInstrucoes) {
-    escalaInstrucoes -= 0.035;
+    escalaInstrucoes = max(0, escalaInstrucoes - 0.035);
 
     if (escalaInstrucoes <= 0) {
       escalaInstrucoes = 0;
       telaInstrucoes = false;
 
-      cursor(ARROW);
+      tempoInicio = millis();
+      cronometroIniciado = true;
 
+      cursor(ARROW);
       return;
     }
+  } else {
+    escalaInstrucoes = min(1, escalaInstrucoes + 0.035);
   }
 
   push();
-
-  translate(
-    width / 2,
-    height / 2
-  );
-
+  translate(width / 2, height / 2);
   scale(escalaInstrucoes);
-
   imageMode(CENTER);
-
-  image(
-    imgTelaInstrucoes,
-    0,
-    0,
-    800,
-    600
-  );
-
+  image(imgTelaInstrucoes, 0, 0, 800, 600);
   pop();
 
   if (
@@ -1097,17 +1083,8 @@ function desenharTelaInstrucoes() {
   ) {
     noStroke();
     fill(255, 255, 255, 40);
-
-    rect(
-      270,
-      473,
-      260,
-      64,
-      30
-    );
-
+    rect(270, 473, 260, 64, 30);
     cursor(HAND);
-
   } else {
     cursor(ARROW);
   }
@@ -1117,17 +1094,10 @@ function desenharTelaInstrucoes() {
 function draw() {
   if (!jogoPronto) {
     background(20, 10, 35);
-
     fill(255);
     textAlign(CENTER, CENTER);
     textSize(24);
-
-    text(
-      "Carregando aventura...",
-      width / 2,
-      height / 2
-    );
-
+    text("Carregando aventura...", width / 2, height / 2);
     return;
   }
 
@@ -1136,30 +1106,73 @@ function draw() {
 
   // Fim da batalha: a música da batalha vai baixando até parar
   atualizarFimMusicaBatalha();
+  if (cronometroIniciado && executando) {
+    let tempoPassado = floor((millis() - tempoInicio) / 1000);
+    let restante = tempoLimite - tempoPassado;
+
+    if (restante <= 0) {
+      cronometroIniciado = false;
+      executando = false;
+      resultadoFinal = null;
+      restante = 0;
+    }
+
+    if (cronometroIniciado) {
+      let minutos = floor(restante / 60);
+      let segundos = restante % 60;
+
+      push();
+      fill(0, 0, 0, 170);
+      noStroke();
+      rect(15, height - 50, 100, 35, 8);
+
+      fill(255);
+      textAlign(CENTER, CENTER);
+      textSize(22);
+      text(nf(minutos, 2) + ":" + nf(segundos, 2), 65, height - 32);
+      pop();
+    }
+  }
 
   if (telaInicial) {
     desenharTelaInicial();
-
   } else if (telaInstrucoes) {
     desenharTelaInstrucoes();
-
   } else if (telaNotificacao) {
     desenharNotificacao();
-
   } else if (telaMensagens) {
     desenharMensagens();
-
   } else if (executando) {
     desenharJogo();
-
   } else if (resultadoFinal === "vitoria") {
     desenharVitoria();
-
   } else {
     desenharGameOver();
   }
-}
 
+  // Desenha o cronômetro por cima do jogo
+  if (cronometroIniciado && executando) {
+    let restante = max(
+      0,
+      tempoLimite - floor((millis() - tempoInicio) / 1000)
+    );
+
+    push();
+    fill(0, 0, 0, 170);
+    noStroke();
+    rect(15, height - 50, 100, 35, 8);
+
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(22);
+    text(
+      nf(floor(restante / 60), 2) + ":" + nf(restante % 60, 2),
+      65,
+      height - 32
+    );
+    pop();
+  }
+}
 // Portal animado
 function desenharPortal() {
   let portal = mapeamento.portal;
@@ -1377,30 +1390,9 @@ function mouseSobreMensagens() {
   );
 }
 
-// Tela provisória de vitória
+// Encerramento do jogo
 function desenharVitoria() {
-  if (fundoVitoria === null) {
-    fundoVitoria = get();
-  }
-
-  image(fundoVitoria, 0, 0, width, height);
-
-  noStroke();
-  fill(0, 0, 0, 150);
-  rect(0, 0, width, height);
-
-  push();
-  fill(255);
-  textAlign(CENTER, CENTER);
-
-  textSize(65);
-  text("VOCÊ VENCEU!", width / 2, height / 2 - 20);
-
-  textSize(22);
-  text("Pressione ENTER para voltar ao início", width / 2, height / 2 + 50);
-  pop();
-
-  cursor(ARROW);
+  finalVitoria.desenhar();
 }
 
 // Pontuação
@@ -2305,8 +2297,9 @@ if (acertos > 0) {
   desenharClarearFase();
   verificarMensagens();
 
-  // O vilão foi derrotado: tela de vitória
+  // O vilão foi derrotado: inicia a purificação
   if (batalhaAcabou) {
+    finalVitoria.iniciar(pontos);
     resultadoFinal = "vitoria";
     executando = false;
   }
@@ -2314,6 +2307,10 @@ if (acertos > 0) {
 
 // TECLADO
 function keyPressed() {
+  if (!executando && resultadoFinal === "vitoria") {
+    return;
+  }
+
   if (telaNotificacao || telaMensagens) {
     return;
   }
@@ -2408,6 +2405,9 @@ function mousePressed() {
     ) {
       fechandoInstrucoes = true;
     }
+
+} else if (!executando && resultadoFinal === "vitoria") {
+    finalVitoria.clicar();
 
   } else if (!executando) {
     if (
@@ -2524,8 +2524,11 @@ async function reiniciarJogo() {
   escalaGameOver = 0;
   fundoGameOver = null;
 
+  cronometroIniciado = false;
+  tempoInicio = 0;
+
   resultadoFinal = null;
-  fundoVitoria = null;
+  finalVitoria.reiniciar();
 
   personagem.x =
     fases.fase1.personagem.xInicial;
