@@ -25,6 +25,7 @@ let imgTelaGameOver;
 let imgNotificacao;
 let imgMensagens;
 let somNotificacao;
+let imgFundoBorboletas;
 
 // MÚSICA DE FUNDO (toca no jogo todo, menos na batalha final)
 let musicaFundo;
@@ -251,12 +252,15 @@ async function setup() {
     imgPurificacao = await carregarImagem("assets/tela-purificacao.png");
     imgVitoria = await carregarImagem("assets/tela-vitoria.png");
     imgBorboleta = await carregarImagem("assets/borboleta-branca.png");
+    imgFundoBorboletas = await carregarImagem("assets/herois.jpeg");
 
     finalVitoria = new FinalVitoria(
       imgPurificacao,
       imgVitoria,
       imgBorboleta
     );
+
+    finalVitoria.imgFundoBorboletas = imgFundoBorboletas;
 
     somNotificacao = new Audio("assets/som-notificacao.wav");
     somNotificacao.volume = 0.7;
@@ -1351,11 +1355,19 @@ function desenharTransicao() {
     pop();
   }
 
+  // Instrução de ataque
+  push();
+  fill(255);
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textSize(20);
+  text("Pressione ESPAÇO para atacar", width / 2, height - 25);
+  pop();
+
   if (tempo >= duracaoTransicao) {
     iniciarArenaBatalha();
   }
 }
-
 
 // Fim da transição: prepara a arena e o vilão aparece
 function iniciarArenaBatalha() {

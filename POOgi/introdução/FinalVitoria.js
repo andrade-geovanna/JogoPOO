@@ -22,63 +22,64 @@ class FinalVitoria {
   }
 
   criarBorboletas() {
-    this.borboletas = [];
+  this.borboletas = [];
 
-    for (let i = 0; i < this.quantidade; i++) {
-      this.borboletas.push({
-        x: random(40, width - 40),
-        y: random(-450, -50),
-        tamanho: random(35, 75),
-        velocidade: random(2, 4),
-        fase: random(0, TWO_PI)
-      });
-    }
+  let quantidade = Math.max(40, Number(this.quantidade) || 0);
 
-    this.inicioAnimacao = millis();
+  for (let i = 0; i < quantidade; i++) {
+    this.borboletas.push({
+      x: random(40, width - 40),
+      y: random(-150, 100),
+      tamanho: random(35, 75),
+      velocidade: random(2, 4),
+      fase: random(0, TWO_PI)
+    });
+  }
+  this.inicioAnimacao = millis();
   }
 
   desenharBorboletas() {
-    for (let borboleta of this.borboletas) {
-      borboleta.y += borboleta.velocidade;
+  push();
 
-      let x = borboleta.x +
-        sin(frameCount * 0.04 + borboleta.fase) * 30;
+  noTint();
+  imageMode(CENTER);
 
-      // Simula o movimento das asas
-      let asas = 0.35 + 0.65 *
-        abs(sin(frameCount * 0.18 + borboleta.fase));
+  for (let borboleta of this.borboletas) {
+    borboleta.y += borboleta.velocidade;
 
-      let altura = borboleta.tamanho *
-        this.imgBorboleta.height /
-        this.imgBorboleta.width;
+    let x = borboleta.x +
+      sin(frameCount * 0.04 + borboleta.fase) * 30;
 
-      push();
+    let asas = 0.35 + 0.65 *
+      abs(sin(frameCount * 0.18 + borboleta.fase));
 
-      imageMode(CENTER);
+    let altura = borboleta.tamanho *
+      this.imgBorboleta.height /
+      this.imgBorboleta.width;
 
-      image(
-        this.imgBorboleta,
-        x,
-        borboleta.y,
-        borboleta.tamanho * asas,
-        altura
-      );
-
-      pop();
-    }
-
-    this.borboletas = this.borboletas.filter(
-      borboleta => borboleta.y < height + 80
+    image(
+      this.imgBorboleta,
+      x,
+      borboleta.y,
+      borboleta.tamanho * asas,
+      altura
     );
-
-    if (
-      this.borboletas.length === 0 &&
-      millis() - this.inicioAnimacao > 1500
-    ) {
-      this.etapa = "vitoria";
-      this.escala = 0;
-    }
   }
+
+  pop();
+
+  this.borboletas = this.borboletas.filter(
+    borboleta => borboleta.y < height + 80
+  );
+
+  if (
+    this.borboletas.length === 0 &&
+    millis() - this.inicioAnimacao > 1500
+  ) {
+    this.etapa = "vitoria";
+    this.escala = 0;
+  }
+}
 
   desenharJanela(img) {
     let largura = 800;
@@ -161,9 +162,14 @@ class FinalVitoria {
 
     // Animação das borboletas
     else if (this.etapa === "borboletas") {
+      push();
+      noTint();
+      imageMode(CORNER);
+      image(this.imgFundoBorboletas, 0, 0, width, height);
+      pop();
+
       this.desenharBorboletas();
     }
-
     // Janela de vitória
     else if (this.etapa === "vitoria") {
       this.escala = min(1, this.escala + 0.035);
